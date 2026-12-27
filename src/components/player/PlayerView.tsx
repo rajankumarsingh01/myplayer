@@ -179,6 +179,15 @@ export default function PlayerView({
     return () => sub.remove();
   }, [studyOpen]);
 
+  useEffect(() => {
+    if (!watchOpen) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setWatchOpen(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [watchOpen]);
+
   const showFeedback = (text: string | null, autoHide?: boolean) => {
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setFeedback(text);

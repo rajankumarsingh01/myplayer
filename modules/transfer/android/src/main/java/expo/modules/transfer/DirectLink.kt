@@ -28,6 +28,10 @@ private const val HELP =
 internal fun privateAddresses(): List<String> =
   NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
     .filter { it.isUp && !it.isLoopback }
+    // Mobile data aur VPN wale address par doosra phone nahi pahunch sakta
+    .filter { card ->
+      listOf("rmnet", "ccmni", "pdp", "tun", "dummy").none { card.name.contains(it) }
+    }
     .sortedByDescending {
       it.name.startsWith("wlan") || it.name.startsWith("swlan") || it.name.startsWith("ap")
     }

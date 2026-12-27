@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import type { AudioTrack } from '../types/audio';
 
@@ -54,7 +54,8 @@ export function useAudioLibrary() {
   }, []);
 
   const requestAccess = useCallback(async () => {
-    await MediaLibrary.requestPermissionsAsync(false, ['audio']);
+    const result = await MediaLibrary.requestPermissionsAsync(false, ['audio']);
+    if (!result.granted && !result.canAskAgain) await Linking.openSettings();
     await load();
   }, [load]);
 

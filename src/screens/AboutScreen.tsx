@@ -4,8 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
 const APP_VERSION = '1.0.0';
-const PRIVACY_URL = 'https://YOUR_GITHUB_USERNAME.github.io/myplayer-privacy/';
-const CONTACT_EMAIL = 'YOUR_EMAIL@example.com';
+const PRIVACY_URL = 'https://github.com/rajankumarsingh01';
+const CONTACT_EMAIL = 'rajankrsingh200@gmail.com';
 
 type LinkRowProps = {
   icon: React.ComponentProps<typeof Ionicons>['name'];
