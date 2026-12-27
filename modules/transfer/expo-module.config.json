@@ -1,0 +1,9 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": [
+      "expo.modules.transfer.TransferModule",
+      "expo.modules.transfer.SyncModule"
+    ]
+  }
+}

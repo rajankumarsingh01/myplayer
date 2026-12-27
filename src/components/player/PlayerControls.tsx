@@ -1,0 +1,192 @@
+import { useState, type ComponentProps } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Slider from '@react-native-community/slider';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '../../theme/colors';
+import { formatDuration } from '../../utils/format';
+
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+type Props = {
+  title: string;
+  playing: boolean;
+  position: number;
+  duration: number;
+  speed: number;
+  speedOpen: boolean;
+  background: boolean;
+  hasPrev: boolean;
+  hasNext: boolean;
+  onBack: () => void;
+  onRotate: () => void;
+  onFit: () => void;
+  onLock: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSkip: (seconds: number) => void;
+  onPlayPause: () => void;
+  onSeek: (time: number) => void;
+  onScrubbing: (active: boolean) => void;
+  onToggleSpeed: () => void;
+  onSpeed: (speed: number) => void;
+  onSubtitles: () => void;
+  onPip: () => void;
+  onBackground: () => void;
+};
+
+type ButtonProps = {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  onPress: () => void;
+  size?: number;
+  disabled?: boolean;
+};
+
+function IconButton({ icon, onPress, size = 24, disabled }: ButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={8}
+      style={[styles.button, disabled && styles.disabled]}
+    >
+      <Ionicons name={icon} size={size} color="#fff" />
+    </Pressable>
+  );
+}
+
+export default function PlayerControls(props: Props) {
+  const insets = useSafeAreaInsets();
+  const [scrub, setScrub] = useState<number | null>(null);
+  const shown = scrub ?? props.position;
+  const sides = {
+    paddingLeft: insets.left + 12,
+    paddingRight: insets.right + 12,
+  };
+
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.root]} pointerEvents="box-none">
+      <View style={[styles.bar, sides, { paddingTop: insets.top + 8 }]}>
+        <IconButton icon="arrow-back" onPress={props.onBack} />
+        <Text style={styles.title} numberOfLines={1}>
+          {props.title}
+        </Text>
+        <IconButton icon="phone-landscape-outline" onPress={props.onRotate} />
+        <IconButton icon="scan-outline" onPress={props.onFit} />
+        <IconButton icon="lock-open-outline" onPress={props.onLock} />
+      </View>
+
+      <View style={styles.center} pointerEvents="box-none">
+        <IconButton
+          icon="play-skip-back"
+          onPress={props.onPrev}
+          disabled={!props.hasPrev}
+        />
+        <IconButton icon="play-back" onPress={() => props.onSkip(-10)} />
+        <IconButton
+          icon={props.playing ? 'pause' : 'play'}
+          size={40}
+          onPress={props.onPlayPause}
+        />
+        <IconButton icon="play-forward" onPress={() => props.onSkip(10)} />
+        <IconButton
+          icon="play-skip-forward"
+          onPress={props.onNext}
+          disabled={!props.hasNext}
+        />
+      </View>
+
+      <View style={[styles.bottom, sides, { paddingBottom: insets.bottom + 12 }]}>
+        <View style={styles.extras}>
+          <IconButton icon="chatbox-ellipses-outline" onPress={props.onSubtitles} />
+          <IconButton icon="albums-outline" onPress={props.onPip} />
+          <IconButton
+            icon={props.background ? 'headset' : 'headset-outline'}
+            onPress={props.onBackground}
+          />
+        </View>
+
+        {props.speedOpen && (
+          <View style={styles.speeds}>
+            {SPEEDS.map((value) => (
+              <Pressable
+                key={value}
+                onPress={() => props.onSpeed(value)}
+                style={[styles.chip, value === props.speed && styles.chipActive]}
+              >
+                <Text style={styles.text}>{value}x</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <View style={styles.row}>
+          <Text style={styles.text}>{formatDuration(shown)}</Text>
+          <Slider
+            style={styles.slider}
+            minimumValue={0}
+            maximumValue={props.duration || 1}
+            value={props.position}
+            minimumTrackTintColor={colors.primary}
+            maximumTrackTintColor="#777"
+            thumbTintColor={colors.primary}
+            onSlidingStart={() => props.onScrubbing(true)}
+            onValueChange={(value) => setScrub(value)}
+            onSlidingComplete={(value) => {
+              props.onSeek(value);
+              setScrub(null);
+              props.onScrubbing(false);
+            }}
+          />
+          <Text style={styles.text}>{formatDuration(props.duration)}</Text>
+          <Pressable onPress={props.onToggleSpeed} style={styles.chip}>
+            <Text style={styles.text}>{props.speed}x</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { justifyContent: 'space-between' },
+  extras: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  title: { flex: 1, color: '#fff', fontSize: 15 },
+  center: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20,
+  },
+  button: {
+    padding: 10,
+    borderRadius: 40,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  disabled: { opacity: 0.3 },
+  bottom: { paddingTop: 8, backgroundColor: 'rgba(0,0,0,0.5)' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  slider: { flex: 1, height: 36 },
+  text: { color: '#fff', fontSize: 12 },
+  speeds: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  chipActive: { backgroundColor: colors.primary },
+});
