@@ -170,7 +170,9 @@ function Sheet(props: Props & { target: MediaTarget }) {
       visible
       transparent
       animationType="slide"
-      onRequestClose={() => !busy && onClose()}
+      onRequestClose={() => {
+        if (!busy) onClose();
+      }}
     >
       <Pressable style={styles.backdrop} onPress={() => !busy && onClose()} />
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
