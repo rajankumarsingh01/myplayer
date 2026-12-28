@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEventListener } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
+import * as DocumentPicker from 'expo-document-picker';
 import Web, { type WebSession } from '../../modules/transfer/web';
 import { colors } from '../theme/colors';
 
@@ -15,10 +16,21 @@ export default function LaptopScreen() {
   const [progress, setProgress] = useState<{ name: string; done: number; total: number } | null>(
     null,
   );
-  const [files, setFiles] = useState<{ name: string; ok: boolean }[]>([]);
+  const [files, setFiles] = useState<{ name: string; ok: boolean; sent?: boolean }[]>([]);
+  const [sharedCount, setSharedCount] = useState(0);
+
+  const pickFiles = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*',
+      multiple: true,
+      copyToCacheDirectory: false,
+    });
+    if (!result.canceled) setSharedCount(Web.share(result.assets.map((a) => a.uri)));
+  };
 
   const start = useCallback(async () => {
     setMessage(null);
+    setSharedCount(0);
     try {
       const result = await Web.start();
       if (result.error) setMessage(result.error);
@@ -72,6 +84,14 @@ export default function LaptopScreen() {
           ))}
           <Text style={styles.muted}>PIN</Text>
           <Text style={styles.pin}>{session.pin}</Text>
+          <Pressable style={[styles.button, styles.primary]} onPress={pickFiles}>
+            <Text style={styles.text}>Laptop ko files bhejo</Text>
+          </Pressable>
+          {sharedCount > 0 && (
+            <Text style={styles.muted}>
+              {sharedCount} file laptop ke page par hain. Wahan se download karo.
+            </Text>
+          )}
           <Pressable style={styles.button} onPress={stop}>
             <Text style={styles.text}>Band karo</Text>
           </Pressable>
@@ -111,7 +131,14 @@ export default function LaptopScreen() {
 
       {files.map((file, index) => (
         <Text key={`${file.name}-${index}`} style={file.ok ? styles.text : styles.warning}>
-          {file.ok ? 'Aa gayi' : 'Nahi aayi'}: {file.name}
+          {file.sent
+            ? file.ok
+              ? 'Bhej di'
+              : 'Nahi gayi'
+            : file.ok
+              ? 'Aa gayi'
+              : 'Nahi aayi'}
+          : {file.name}
         </Text>
       ))}
 

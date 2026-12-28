@@ -14,10 +14,10 @@ internal val WEB_PAGE = """
   input { background: #161A23; color: #F5F7FA; width: 160px; letter-spacing: 4px; }
   button { background: #6C8CFF; color: #fff; cursor: pointer; }
   #drop { border: 2px dashed #6C8CFF; border-radius: 16px; padding: 48px 16px; text-align: center; }
-  label { color: #6C8CFF; text-decoration: underline; cursor: pointer; }
+  label, a { color: #6C8CFF; text-decoration: underline; cursor: pointer; }
   ul { list-style: none; padding: 0; }
   li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #252B38; }
-  li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -29,8 +29,11 @@ internal val WEB_PAGE = """
     <button id="go">Jodo</button>
   </section>
   <section id="send" hidden>
+    <h3>Phone ko bhejo</h3>
     <div id="drop">Files yahan khicho ya <label>computer se chuno<input id="files" type="file" multiple hidden></label></div>
     <ul id="list"></ul>
+    <h3>Phone se aayi files</h3>
+    <ul id="shared"></ul>
   </section>
   <p id="message"></p>
 </main>
@@ -44,7 +47,35 @@ internal val WEB_PAGE = """
     byId('send').hidden = !connected;
   }
 
-  fetch('/api/status').then(function (r) { show(r.ok); });
+  function refresh() {
+    if (byId('send').hidden) return;
+    fetch('/api/files')
+      .then(function (r) {
+        if (r.status === 401) { show(false); return null; }
+        return r.json();
+      })
+      .then(function (files) {
+        if (!files) return;
+        var list = byId('shared');
+        list.textContent = '';
+        files.forEach(function (file) {
+          var row = document.createElement('li');
+          var link = document.createElement('a');
+          var size = document.createElement('span');
+          link.href = '/api/download?id=' + file.id;
+          link.textContent = file.name;
+          link.setAttribute('download', file.name);
+          size.textContent = file.size < 0 ? '' : (file.size / 1048576).toFixed(1) + ' MB';
+          row.appendChild(link);
+          row.appendChild(size);
+          list.appendChild(row);
+        });
+      })
+      .catch(function () {});
+  }
+
+  fetch('/api/status').then(function (r) { show(r.ok); refresh(); });
+  setInterval(refresh, 3000);
 
   function connect() {
     byId('go').disabled = true;
@@ -54,7 +85,7 @@ internal val WEB_PAGE = """
         return r.text().then(function (text) {
           byId('go').disabled = false;
           byId('message').textContent = r.ok ? '' : text;
-          if (r.ok) show(true);
+          if (r.ok) { show(true); refresh(); }
         });
       })
       .catch(function () {

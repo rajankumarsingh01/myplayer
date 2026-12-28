@@ -2,6 +2,11 @@ package expo.modules.transfer
 
 import android.content.ContentValues
 import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URLEncoder
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -39,7 +44,11 @@ private class WebRequest(
   val headers: Map<String, String>
 )
 
+private class SharedFile(val id: Int, val uri: Uri, val name: String, val size: Long)
+
 class WebModule : Module() {
+  private val nextId = AtomicInteger()
+  @Volatile private var shared = emptyList<SharedFile>()
   private val context: Context
     get() = requireNotNull(appContext.reactContext)
 
@@ -67,6 +76,10 @@ class WebModule : Module() {
     Function("respond") { allow: Boolean ->
       decision?.offer(allow)
       Unit
+    }
+
+    Function("share") { uris: List<String> ->
+      shareFiles(uris)
     }
 
     Function("stop") {
@@ -133,6 +146,7 @@ class WebModule : Module() {
       runCatching { server?.close() }
       server = null
       token = null
+      shared = emptyList()
       decision?.offer(false)
       pool?.shutdownNow()
       timer?.shutdownNow()
@@ -197,6 +211,14 @@ class WebModule : Module() {
 
       request.method == "PUT" && request.path == "/api/upload" && ours ->
         if (authorized(request)) upload(request, input, output)
+        else reply(output, "401 Unauthorized", "PIN dobara daalo")
+
+      request.method == "GET" && request.path == "/api/files" ->
+        if (authorized(request)) reply(output, "200 OK", fileList(), "application/json; charset=utf-8")
+        else reply(output, "401 Unauthorized")
+
+      request.method == "GET" && request.path == "/api/download" ->
+        if (authorized(request)) download(request, output)
         else reply(output, "401 Unauthorized", "PIN dobara daalo")
 
       else -> reply(output, "404 Not Found")
@@ -300,6 +322,97 @@ class WebModule : Module() {
     } finally {
       uploads.decrementAndGet()
       lastActivity = System.currentTimeMillis()
+    }
+  }
+
+  private fun shareFiles(uris: List<String>): Int {
+    val added = uris.mapNotNull { text ->
+      runCatching {
+        val uri = Uri.parse(text)
+        var name = "file"
+        var size = -1L
+        context.contentResolver
+          .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
+          ?.use {
+            if (it.moveToFirst()) {
+              name = it.getString(0) ?: name
+              if (!it.isNull(1)) size = it.getLong(1)
+            }
+          }
+        SharedFile(nextId.incrementAndGet(), uri, name, size)
+      }.getOrNull()
+    }
+    lastActivity = System.currentTimeMillis()
+    return synchronized(lock) {
+      if (server == null) 0
+      else {
+        shared = shared + added
+        shared.size
+      }
+    }
+  }
+
+  private fun fileList(): String {
+    val list = JSONArray()
+    shared.forEach {
+      list.put(JSONObject().put("id", it.id).put("name", it.name).put("size", it.size))
+    }
+    return list.toString()
+  }
+
+  private fun download(request: WebRequest, output: OutputStream) {
+    val id = request.query.split('&')
+      .firstOrNull { it.startsWith("id=") }
+      ?.substringAfter('=')
+      ?.toIntOrNull()
+    val file = shared.firstOrNull { it.id == id }
+    if (file == null) {
+      reply(output, "404 Not Found", "File nahi mili")
+      return
+    }
+
+    uploads.incrementAndGet()
+    var ok = false
+    try {
+      context.contentResolver.openInputStream(file.uri)!!.use { input ->
+        val encoded = URLEncoder.encode(file.name, "UTF-8").replace("+", "%20")
+        val head = mutableListOf(
+          "HTTP/1.1 200 OK",
+          "Content-Type: application/octet-stream",
+          "Content-Disposition: attachment; filename*=UTF-8''$encoded",
+          "Connection: close",
+          "Cache-Control: no-store",
+          "X-Content-Type-Options: nosniff"
+        )
+        if (file.size >= 0) head.add("Content-Length: ${file.size}")
+        output.write((head.joinToString("\r\n") + "\r\n\r\n").toByteArray())
+
+        val buffer = ByteArray(256 * 1024)
+        var done = 0L
+        var reported = 0L
+        while (true) {
+          val count = input.read(buffer)
+          if (count < 0) break
+          output.write(buffer, 0, count)
+          done += count
+          val now = System.currentTimeMillis()
+          lastActivity = now
+          if (now - reported > 300) {
+            reported = now
+            val total = if (file.size >= 0) file.size else done
+            sendEvent(
+              "onProgress",
+              mapOf("name" to file.name, "done" to done.toDouble(), "total" to total.toDouble())
+            )
+          }
+        }
+        output.flush()
+        ok = true
+      }
+    } finally {
+      uploads.decrementAndGet()
+      lastActivity = System.currentTimeMillis()
+      sendEvent("onFile", mapOf("name" to file.name, "ok" to ok, "sent" to true))
     }
   }
 
