@@ -1,7 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../../theme/colors';
+import type { Option } from './OptionPanel';
 
 type Props = {
+  tracks: Option[];
+  onSelectTrack: (key: string) => void;
   loaded: boolean;
   offset: number;
   error: string | null;
@@ -21,31 +25,53 @@ export default function SubtitlePanel(props: Props) {
         </Pressable>
       </View>
 
-      <Pressable style={styles.button} onPress={props.onPick}>
-        <Text style={styles.text}>.srt file chuno</Text>
-      </Pressable>
+      <ScrollView contentContainerStyle={styles.content}>
+        {props.tracks.length > 1 && (
+          <>
+            <Text style={styles.heading}>Video ke andar wale</Text>
+            {props.tracks.map((track) => (
+              <Pressable
+                key={track.key}
+                style={styles.row}
+                onPress={() => props.onSelectTrack(track.key)}
+              >
+                <Text style={[styles.text, track.selected && styles.selected]}>
+                  {track.label}
+                </Text>
+                {track.selected && (
+                  <Ionicons name="checkmark" size={20} color={colors.primary} />
+                )}
+              </Pressable>
+            ))}
+          </>
+        )}
 
-      {props.loaded && (
-        <>
-          <View style={styles.row}>
-            <Pressable style={styles.button} onPress={() => props.onShift(-0.5)}>
-              <Text style={styles.text}>Jaldi 0.5s</Text>
-            </Pressable>
-            <Text style={styles.text}>
-              {props.offset > 0 ? '+' : ''}
-              {props.offset.toFixed(1)}s
-            </Text>
-            <Pressable style={styles.button} onPress={() => props.onShift(0.5)}>
-              <Text style={styles.text}>Der se 0.5s</Text>
-            </Pressable>
-          </View>
-          <Pressable onPress={props.onRemove}>
-            <Text style={styles.remove}>Subtitle hatao</Text>
-          </Pressable>
-        </>
-      )}
+        <Pressable style={styles.button} onPress={props.onPick}>
+          <Text style={styles.text}>.srt file chuno</Text>
+        </Pressable>
 
-      {props.error && <Text style={styles.remove}>{props.error}</Text>}
+        {props.loaded && (
+          <>
+            <View style={styles.row}>
+              <Pressable style={styles.button} onPress={() => props.onShift(-0.5)}>
+                <Text style={styles.text}>Jaldi 0.5s</Text>
+              </Pressable>
+              <Text style={styles.text}>
+                {props.offset > 0 ? '+' : ''}
+                {props.offset.toFixed(1)}s
+              </Text>
+              <Pressable style={styles.button} onPress={() => props.onShift(0.5)}>
+                <Text style={styles.text}>Der se 0.5s</Text>
+              </Pressable>
+            </View>
+            <Pressable onPress={props.onRemove}>
+              <Text style={styles.remove}>Subtitle hatao</Text>
+            </Pressable>
+          </>
+        )}
+
+        {props.error && <Text style={styles.remove}>{props.error}</Text>}
+      </ScrollView>
     </View>
   );
 }
@@ -53,20 +79,23 @@ export default function SubtitlePanel(props: Props) {
 const styles = StyleSheet.create({
   panel: {
     position: 'absolute',
-    top: '20%',
+    top: '12%',
     alignSelf: 'center',
     width: 300,
+    maxHeight: '76%',
     gap: 12,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.9)',
+    backgroundColor: 'rgba(0,0,0,0.92)',
   },
+  content: { gap: 12 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   title: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  heading: { color: '#aaa', fontSize: 12 },
   button: {
     alignItems: 'center',
     paddingHorizontal: 14,
@@ -75,5 +104,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   text: { color: '#fff', fontSize: 13 },
+  selected: { color: colors.primary, fontWeight: '600' },
   remove: { color: '#FF7B7B', fontSize: 13, textAlign: 'center' },
 });

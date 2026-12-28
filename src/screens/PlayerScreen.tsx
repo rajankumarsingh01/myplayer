@@ -125,6 +125,7 @@ export default function PlayerScreen({ route, navigation }: Props) {
       onNext={() => next && navigation.setParams({ videoId: next.id })}
       onBack={() => navigation.goBack()}
       onRotate={rotate}
+      onFirst={() => siblings[0] && navigation.setParams({ videoId: siblings[0].id })}
     />
   );
 }

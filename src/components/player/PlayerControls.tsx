@@ -16,10 +16,17 @@ type Props = {
   speed: number;
   speedOpen: boolean;
   background: boolean;
+  zoomed: boolean;
   hasPrev: boolean;
   hasNext: boolean;
   onBack: () => void;
+  onAudio: () => void;
+  onSubtitles: () => void;
+  onMore: () => void;
   onRotate: () => void;
+  onPip: () => void;
+  onBackground: () => void;
+  onResetZoom: () => void;
   onFit: () => void;
   onLock: () => void;
   onPrev: () => void;
@@ -30,9 +37,6 @@ type Props = {
   onScrubbing: (active: boolean) => void;
   onToggleSpeed: () => void;
   onSpeed: (speed: number) => void;
-  onSubtitles: () => void;
-  onPip: () => void;
-  onBackground: () => void;
 };
 
 type ButtonProps = {
@@ -42,12 +46,12 @@ type ButtonProps = {
   disabled?: boolean;
 };
 
-function IconButton({ icon, onPress, size = 24, disabled }: ButtonProps) {
+function IconButton({ icon, onPress, size = 22, disabled }: ButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      hitSlop={8}
+      hitSlop={6}
       style={[styles.button, disabled && styles.disabled]}
     >
       <Ionicons name={icon} size={size} color="#fff" />
@@ -66,53 +70,43 @@ export default function PlayerControls(props: Props) {
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]} pointerEvents="box-none">
-      <View style={[styles.bar, sides, { paddingTop: insets.top + 8 }]}>
-        <IconButton icon="arrow-back" onPress={props.onBack} />
-        <Text style={styles.title} numberOfLines={1}>
-          {props.title}
-        </Text>
-        <IconButton icon="phone-landscape-outline" onPress={props.onRotate} />
-        <IconButton icon="scan-outline" onPress={props.onFit} />
-        <IconButton icon="lock-open-outline" onPress={props.onLock} />
-      </View>
-
-      <View style={styles.center} pointerEvents="box-none">
-        <IconButton
-          icon="play-skip-back"
-          onPress={props.onPrev}
-          disabled={!props.hasPrev}
-        />
-        <IconButton icon="play-back" onPress={() => props.onSkip(-10)} />
-        <IconButton
-          icon={props.playing ? 'pause' : 'play'}
-          size={40}
-          onPress={props.onPlayPause}
-        />
-        <IconButton icon="play-forward" onPress={() => props.onSkip(10)} />
-        <IconButton
-          icon="play-skip-forward"
-          onPress={props.onNext}
-          disabled={!props.hasNext}
-        />
-      </View>
-
-      <View style={[styles.bottom, sides, { paddingBottom: insets.bottom + 12 }]}>
-        <View style={styles.extras}>
+      <View pointerEvents="box-none">
+        <View style={[styles.bar, sides, { paddingTop: insets.top + 8 }]}>
+          <IconButton icon="arrow-back" onPress={props.onBack} />
+          <Text style={styles.title} numberOfLines={1}>
+            {props.title}
+          </Text>
+          <IconButton icon="musical-notes-outline" onPress={props.onAudio} />
           <IconButton icon="chatbox-ellipses-outline" onPress={props.onSubtitles} />
+          <IconButton icon="ellipsis-vertical" onPress={props.onMore} />
+        </View>
+
+        <View style={[styles.quick, sides]} pointerEvents="box-none">
+          <IconButton icon="phone-landscape-outline" onPress={props.onRotate} />
           <IconButton icon="albums-outline" onPress={props.onPip} />
           <IconButton
             icon={props.background ? 'headset' : 'headset-outline'}
             onPress={props.onBackground}
           />
+          <Pressable onPress={props.onToggleSpeed} style={styles.pill}>
+            <Text style={styles.text}>{props.speed}x</Text>
+          </Pressable>
+          {props.zoomed && (
+            <Pressable onPress={props.onResetZoom} style={styles.pill}>
+              <Text style={styles.text}>Zoom reset</Text>
+            </Pressable>
+          )}
         </View>
+      </View>
 
+      <View style={[styles.bottom, sides, { paddingBottom: insets.bottom + 12 }]}>
         {props.speedOpen && (
           <View style={styles.speeds}>
             {SPEEDS.map((value) => (
               <Pressable
                 key={value}
                 onPress={() => props.onSpeed(value)}
-                style={[styles.chip, value === props.speed && styles.chipActive]}
+                style={[styles.pill, value === props.speed && styles.pillActive]}
               >
                 <Text style={styles.text}>{value}x</Text>
               </Pressable>
@@ -139,9 +133,28 @@ export default function PlayerControls(props: Props) {
             }}
           />
           <Text style={styles.text}>{formatDuration(props.duration)}</Text>
-          <Pressable onPress={props.onToggleSpeed} style={styles.chip}>
-            <Text style={styles.text}>{props.speed}x</Text>
-          </Pressable>
+        </View>
+
+        <View style={styles.controls}>
+          <IconButton icon="lock-open-outline" onPress={props.onLock} />
+          <IconButton
+            icon="play-skip-back"
+            onPress={props.onPrev}
+            disabled={!props.hasPrev}
+          />
+          <IconButton icon="play-back" onPress={() => props.onSkip(-10)} />
+          <IconButton
+            icon={props.playing ? 'pause' : 'play'}
+            size={34}
+            onPress={props.onPlayPause}
+          />
+          <IconButton icon="play-forward" onPress={() => props.onSkip(10)} />
+          <IconButton
+            icon="play-skip-forward"
+            onPress={props.onNext}
+            disabled={!props.hasNext}
+          />
+          <IconButton icon="scan-outline" onPress={props.onFit} />
         </View>
       </View>
     </View>
@@ -150,29 +163,28 @@ export default function PlayerControls(props: Props) {
 
 const styles = StyleSheet.create({
   root: { justifyContent: 'space-between' },
-  extras: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     paddingBottom: 8,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   title: { flex: 1, color: '#fff', fontSize: 15 },
-  center: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 20,
-  },
+  quick: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10 },
   button: {
-    padding: 10,
+    padding: 8,
     borderRadius: 40,
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   disabled: { opacity: 0.3 },
-  bottom: { paddingTop: 8, backgroundColor: 'rgba(0,0,0,0.5)' },
+  bottom: { paddingTop: 8, gap: 4, backgroundColor: 'rgba(0,0,0,0.5)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   slider: { flex: 1, height: 36 },
   text: { color: '#fff', fontSize: 12 },
   speeds: {
@@ -182,11 +194,11 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 8,
   },
-  chip: {
+  pill: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    paddingVertical: 8,
+    borderRadius: 18,
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
-  chipActive: { backgroundColor: colors.primary },
+  pillActive: { backgroundColor: colors.primary },
 });
