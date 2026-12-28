@@ -18,6 +18,9 @@ import Transfer, {
   type Progress,
 } from '../../modules/transfer';
 import { colors } from '../theme/colors';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/types';
 
 const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1);
 
@@ -58,6 +61,7 @@ async function askNearbyPermission() {
 }
 
 export default function TransferScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   useKeepAwake();
 
   const [mode, setMode] = useState<'send' | 'receive'>('send');
@@ -213,6 +217,14 @@ export default function TransferScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Pressable
+        style={styles.button}
+        disabled={sending}
+        onPress={() => navigation.navigate('Laptop')}
+      >
+        <Text style={styles.text}>Laptop se jodo</Text>
+      </Pressable>
+
       <View style={styles.tabs}>
         {(['send', 'receive'] as const).map((item) => (
           <Pressable

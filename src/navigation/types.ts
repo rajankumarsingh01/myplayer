@@ -14,6 +14,7 @@ export type RootStackParamList = {
   Playlist: { kind: 'video' | 'audio'; playlistId: string; title: string };
   Transfer: undefined;
   About: undefined;
+  Laptop: undefined;
   Private: undefined;
   NowPlaying: undefined;
 };
