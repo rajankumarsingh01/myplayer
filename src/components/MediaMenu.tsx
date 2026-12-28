@@ -13,7 +13,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Slider from '@react-native-community/slider';
 import Open from '../../modules/transfer/open';
+import Tools from '../../modules/transfer/tools';
 import { colors } from '../theme/colors';
 import { formatDate, formatDuration, getFolder } from '../utils/format';
 import {
@@ -62,7 +64,10 @@ function Row({ icon, label, onPress }: RowProps) {
 function Sheet(props: Props & { target: MediaTarget }) {
   const { target, playlistId, onClose, onChanged, onDeleted } = props;
   const insets = useSafeAreaInsets();
-  const [view, setView] = useState<'menu' | 'playlists' | 'info'>('menu');
+  const [view, setView] = useState<'menu' | 'playlists' | 'info' | 'cut'>('menu');
+  const [start, setStart] = useState(0);
+  const [end, setEnd] = useState(target.duration);
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
   const [size, setSize] = useState<number | null>(null);
   const favorite = getFavorites().includes(target.id);
@@ -103,6 +108,56 @@ function Sheet(props: Props & { target: MediaTarget }) {
     ]);
   };
 
+  const baseName = target.name.replace(/\.[^.]+$/, '');
+
+  const run = async (job: () => Promise<string | null>, success: string) => {
+    setBusy(true);
+    try {
+      const error = await job();
+      Alert.alert(error ?? success);
+    } catch {
+      Alert.alert('Nahi ban paaya');
+    }
+    onClose();
+  };
+
+  const moveToPrivate = async () => {
+    setBusy(true);
+    const fileName =
+      target.kind === 'video' ? target.name : `${target.name}.${target.uri.split('.').pop()}`;
+    const copied = await Tools.hide(target.id, target.kind, fileName).catch(() => null);
+    if (!copied) {
+      Alert.alert('Private folder me copy nahi hui');
+      onClose();
+      return;
+    }
+
+    try {
+      await MediaLibrary.deleteAssetsAsync([target.id]);
+    } catch {
+      // user ne mana kiya, neeche check hota hai
+    }
+
+    // original abhi bhi hai to copy hata do, warna copy hi bachi hui file hai
+    if (await Tools.exists(target.id, target.kind).catch(() => false)) {
+      await Tools.removePrivate(target.kind, copied);
+    } else {
+      forgetItem(target.id);
+      onDeleted();
+    }
+    onClose();
+  };
+
+  const confirmPrivate = () =>
+    Alert.alert(
+      'Private folder me daalein?',
+      'App uninstall ya data clear karne par private files hamesha ke liye delete ho jayengi.',
+      [
+        { text: 'Nahi', style: 'cancel' },
+        { text: 'Daalo', onPress: moveToPrivate },
+      ],
+    );
+
   const create = () => {
     const title = name.trim();
     if (!title) return;
@@ -111,14 +166,21 @@ function Sheet(props: Props & { target: MediaTarget }) {
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} />
+    <Modal
+      visible
+      transparent
+      animationType="slide"
+      onRequestClose={() => !busy && onClose()}
+    >
+      <Pressable style={styles.backdrop} onPress={() => !busy && onClose()} />
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
         <Text style={styles.title} numberOfLines={2}>
           {target.name}
         </Text>
 
-        {view === 'menu' && (
+        {busy && <Text style={styles.info}>Kaam chal raha hai, ruko...</Text>}
+
+        {!busy && view === 'menu' && (
           <>
             <Row
               icon={favorite ? 'heart' : 'heart-outline'}
@@ -148,6 +210,22 @@ function Sheet(props: Props & { target: MediaTarget }) {
               }}
             />
             <Row icon="information-circle-outline" label="File info" onPress={() => setView('info')} />
+            {target.kind === 'video' && (
+              <>
+                <Row icon="cut-outline" label="Video cut karo" onPress={() => setView('cut')} />
+                <Row
+                  icon="musical-note-outline"
+                  label="Audio nikalo"
+                  onPress={() =>
+                    run(
+                      () => Tools.extractAudio(target.id, baseName),
+                      'Audio Music/MyPlayer me save ho gaya',
+                    )
+                  }
+                />
+              </>
+            )}
+            <Row icon="eye-off-outline" label="Private folder me daalo" onPress={confirmPrivate} />
             <Row icon="trash-outline" label="Delete" onPress={confirmRemove} />
           </>
         )}
@@ -180,6 +258,49 @@ function Sheet(props: Props & { target: MediaTarget }) {
                 <Ionicons name="checkmark" size={28} color={colors.primary} />
               </Pressable>
             </View>
+          </>
+        )}
+
+        {!busy && view === 'cut' && (
+          <>
+            <Text style={styles.info}>Shuru: {formatDuration(start)}</Text>
+            <Slider
+              minimumValue={0}
+              maximumValue={target.duration}
+              value={0}
+              onSlidingComplete={setStart}
+              minimumTrackTintColor={colors.primary}
+              thumbTintColor={colors.primary}
+            />
+            <Text style={styles.info}>Khatam: {formatDuration(end)}</Text>
+            <Slider
+              minimumValue={0}
+              maximumValue={target.duration}
+              value={target.duration}
+              onSlidingComplete={setEnd}
+              minimumTrackTintColor={colors.primary}
+              thumbTintColor={colors.primary}
+            />
+            <Row
+              icon="save-outline"
+              label="Nayi video save karo"
+              onPress={() => {
+                if (end - start < 1) {
+                  Alert.alert('Khatam ka time shuru se aage rakho');
+                  return;
+                }
+                run(
+                  () =>
+                    Tools.trim(
+                      target.id,
+                      `${baseName}_cut_${Date.now()}`,
+                      start * 1000,
+                      end * 1000,
+                    ),
+                  'Video Movies/MyPlayer me save ho gayi',
+                );
+              }}
+            />
           </>
         )}
 

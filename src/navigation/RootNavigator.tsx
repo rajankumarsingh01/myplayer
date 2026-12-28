@@ -11,6 +11,7 @@ import NowPlayingScreen from '../screens/NowPlayingScreen';
 import TransferScreen from '../screens/TransferScreen';
 import AboutScreen from '../screens/AboutScreen';
 import PlaylistScreen from '../screens/PlaylistScreen';
+import PrivateScreen from '../screens/PrivateScreen';
 import { miniPlayerLayout } from '../components/MiniPlayer';
 import { colors } from '../theme/colors';
 import Tabs from './Tabs';
@@ -53,6 +54,7 @@ export default function RootNavigator() {
         <Stack.Screen name="NowPlaying" component={NowPlayingScreen} options={{ title: 'Ab chal raha hai' }} />
         <Stack.Screen name="Transfer" component={TransferScreen} options={{ title: 'Transfer' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
+        <Stack.Screen name="Private" component={PrivateScreen} options={{ title: 'Private folder' }} />
         <Stack.Screen
           name="Playlist"
           component={PlaylistScreen}

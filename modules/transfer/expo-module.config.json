@@ -5,7 +5,8 @@
       "expo.modules.transfer.TransferModule",
       "expo.modules.transfer.SyncModule",
       "expo.modules.transfer.OpenModule",
-      "expo.modules.transfer.EffectsModule"
+      "expo.modules.transfer.EffectsModule",
+      "expo.modules.transfer.ToolsModule"
     ]
   }
 }

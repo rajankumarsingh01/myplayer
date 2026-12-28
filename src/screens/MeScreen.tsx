@@ -46,6 +46,12 @@ export default function MeScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Row
+        icon="lock-closed-outline"
+        title="Private folder"
+        text="Screen lock se"
+        onPress={() => navigation.navigate('Private')}
+      />
+      <Row
         icon="time-outline"
         title="History saaf karo"
         text={`${count} video`}
