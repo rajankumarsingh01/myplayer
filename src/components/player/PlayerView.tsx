@@ -29,7 +29,7 @@ type Props = {
   onPrev: () => void;
   onNext: () => void;
   onBack: () => void;
-  onRotate: () => void;
+  onRotate: () => string;
 };
 
 export default function PlayerView({
@@ -299,7 +299,7 @@ export default function PlayerView({
                 hasPrev={hasPrev}
                 hasNext={hasNext}
                 onBack={onBack}
-                onRotate={onRotate}
+                onRotate={() => showFeedback(onRotate(), true)}
                 onFit={() => {
                   const next = (fit + 1) % FITS.length;
                   setFit(next);

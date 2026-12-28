@@ -2,74 +2,40 @@
   "expo": {
     "name": "MyPlayer",
     "slug": "myplayer",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
+    "owner": "rajankumarsingh",
+    "runtimeVersion": { "policy": "appVersion" },
+    "updates": { "url": "https://u.expo.dev/abaf4000-478d-44bf-bace-b043da6ec14a" },
+    "extra": { "eas": { "projectId": "abaf4000-478d-44bf-bace-b043da6ec14a" } },
     "android": {
       "package": "com.rajan.myplayer",
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#6C8CFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "intentFilters": [
+        { "action": "VIEW", "category": ["DEFAULT"], "data": [{ "mimeType": "video/*" }] },
+        { "action": "VIEW", "category": ["DEFAULT"], "data": [{ "mimeType": "audio/*" }] }
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.WRITE_SETTINGS",
         "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.ACCESS_MEDIA_LOCATION",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.WRITE_SETTINGS",
-        "android.permission.READ_MEDIA_IMAGES",
         "android.permission.ACCESS_MEDIA_LOCATION"
-      ],
-      "permissions": [
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO"
       ]
     },
     "plugins": [
-      [
-        "expo-video",
-        {
-          "supportsBackgroundPlayback": true,
-          "supportsPictureInPicture": true
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "granularPermissions": [
-            "video",
-            "audio"
-          ]
-        }
-      ],
-      "expo-image"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "abaf4000-478d-44bf-bace-b043da6ec14a"
-      }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/abaf4000-478d-44bf-bace-b043da6ec14a"
-    },
-    "ios": {}
+      ["expo-video", { "supportsBackgroundPlayback": true, "supportsPictureInPicture": true }],
+      ["expo-media-library", { "granularPermissions": ["video", "audio"] }],
+      "expo-image",
+      ["expo-splash-screen", { "backgroundColor": "#0B0D12", "image": "./assets/splash-icon.png", "imageWidth": 180 }]
+    ]
   }
 }

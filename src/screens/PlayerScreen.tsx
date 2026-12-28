@@ -1,26 +1,83 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as Brightness from 'expo-brightness';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import Storage from 'expo-sqlite/kv-store';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Open from '../../modules/transfer/open';
 import PlayerView from '../components/player/PlayerView';
 import { useVideoLibrary } from '../context/VideoLibraryContext';
 import type { RootStackParamList } from '../navigation/types';
+import type { VideoItem } from '../types/media';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Player'>;
 
+const MODES = ['auto', 'sensor', 'landscape', 'portrait'] as const;
+type RotateMode = (typeof MODES)[number];
+
+const LABELS: Record<RotateMode, string> = {
+  auto: 'Rotate: Auto (video ke hisaab se)',
+  sensor: 'Rotate: Phone ke saath',
+  landscape: 'Landscape lock',
+  portrait: 'Portrait lock',
+};
+
+const MODE_KEY = 'rotate-mode';
+
+function savedMode(): RotateMode {
+  const saved = Storage.getItemSync(MODE_KEY);
+  return MODES.find((m) => m === saved) ?? 'auto';
+}
+
+async function applyRotation(mode: RotateMode, uri: string, isActive: () => boolean) {
+  const { OrientationLock } = ScreenOrientation;
+  let target: ScreenOrientation.OrientationLock | null = null;
+
+  if (mode === 'sensor') target = OrientationLock.ALL;
+  if (mode === 'landscape') target = OrientationLock.LANDSCAPE;
+  if (mode === 'portrait') target = OrientationLock.PORTRAIT_UP;
+
+  if (mode === 'auto') {
+    const shape = await Open.videoShape(uri).catch(() => null);
+    if (shape === 'landscape') target = OrientationLock.LANDSCAPE;
+    if (shape === 'portrait') target = OrientationLock.PORTRAIT_UP;
+  }
+
+  if (!isActive()) return;
+  if (target === null) await ScreenOrientation.unlockAsync();
+  else await ScreenOrientation.lockAsync(target);
+}
+
 export default function PlayerScreen({ route, navigation }: Props) {
   const { videos } = useVideoLibrary();
+  const { videoId, external } = route.params;
   const brightnessRef = useRef(0.5);
-  const landscape = useRef(false);
+  const [mode, setMode] = useState<RotateMode>(savedMode);
 
-  const video = videos.find((v) => v.id === route.params.videoId);
-  const siblings = video
-    ? videos.filter((v) => v.folderId === video.folderId)
-    : [];
+  // "Open with" se aayi video library me nahi hoti
+  const externalVideo = useMemo<VideoItem | undefined>(
+    () =>
+      external
+        ? {
+            id: videoId,
+            uri: external.uri,
+            filename: external.name,
+            duration: 0,
+            date: 0,
+            folderId: '',
+            folderName: '',
+          }
+        : undefined,
+    [videoId, external],
+  );
+
+  const video = externalVideo ?? videos.find((v) => v.id === videoId);
+  const siblings =
+    video && !externalVideo ? videos.filter((v) => v.folderId === video.folderId) : [];
   const index = siblings.findIndex((v) => v.id === video?.id);
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index >= 0 ? siblings[index + 1] : undefined;
+  const uri = video?.uri;
 
   useEffect(() => {
     Brightness.getBrightnessAsync().then((value) => {
@@ -33,13 +90,20 @@ export default function PlayerScreen({ route, navigation }: Props) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!uri) return;
+    let active = true;
+    applyRotation(mode, uri, () => active).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mode, uri]);
+
   const rotate = () => {
-    landscape.current = !landscape.current;
-    ScreenOrientation.lockAsync(
-      landscape.current
-        ? ScreenOrientation.OrientationLock.LANDSCAPE
-        : ScreenOrientation.OrientationLock.PORTRAIT_UP,
-    );
+    const nextMode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    setMode(nextMode);
+    Storage.setItemSync(MODE_KEY, nextMode);
+    return LABELS[nextMode];
   };
 
   if (!video) {

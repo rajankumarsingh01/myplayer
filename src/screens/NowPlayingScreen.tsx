@@ -34,6 +34,7 @@ export default function NowPlayingScreen() {
   }
 
   const shown = drag ?? position;
+  const total = track.duration || player.duration || 0;
   const left = audio.sleepUntil
     ? Math.max(1, Math.ceil((audio.sleepUntil - Date.now()) / 60000))
     : null;
@@ -53,7 +54,7 @@ export default function NowPlayingScreen() {
         <Slider
           value={shown}
           minimumValue={0}
-          maximumValue={track.duration}
+          maximumValue={total || 1}
           minimumTrackTintColor={colors.primary}
           maximumTrackTintColor={colors.border}
           thumbTintColor={colors.primary}
@@ -67,7 +68,7 @@ export default function NowPlayingScreen() {
         />
         <View style={styles.times}>
           <Text style={styles.meta}>{formatDuration(shown)}</Text>
-          <Text style={styles.meta}>{formatDuration(track.duration)}</Text>
+          <Text style={styles.meta}>{formatDuration(total)}</Text>
         </View>
       </View>
 

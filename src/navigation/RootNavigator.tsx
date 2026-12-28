@@ -1,5 +1,9 @@
-import React from 'react';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import React, { useState } from 'react';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
 import ComingSoonScreen from '../screens/ComingSoonScreen';
@@ -13,8 +17,10 @@ import AboutScreen from '../screens/AboutScreen';
 import { miniPlayerLayout } from '../components/MiniPlayer';
 import { colors } from '../theme/colors';
 import type { RootStackParamList } from './types';
+import { useOpenFiles } from './useOpenFiles';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 const theme = {
   ...DarkTheme,
@@ -29,8 +35,11 @@ const theme = {
 };
 
 export default function RootNavigator() {
+  const [ready, setReady] = useState(false);
+  useOpenFiles(navigationRef, ready);
+
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer ref={navigationRef} theme={theme} onReady={() => setReady(true)}>
       <Stack.Navigator screenLayout={miniPlayerLayout}>
         <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
         <Stack.Screen name="VideoFolders" component={VideoFoldersScreen} options={{ title: 'Videos' }} />
