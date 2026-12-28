@@ -31,12 +31,14 @@ export function Thumbnail({ video }: { video: VideoItem }) {
 type Props = {
   video: VideoItem;
   onPress: () => void;
+  onMenu: () => void;
 };
 
-export default function VideoRow({ video, onPress }: Props) {
+export default function VideoRow({ video, onPress, onMenu }: Props) {
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onMenu}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <View style={styles.listThumb}>
@@ -48,6 +50,9 @@ export default function VideoRow({ video, onPress }: Props) {
         </Text>
         <Text style={styles.meta}>{formatDate(video.date)}</Text>
       </View>
+      <Pressable onPress={onMenu} hitSlop={12} style={styles.menu}>
+        <Ionicons name="ellipsis-vertical" size={20} color={colors.muted} />
+      </Pressable>
     </Pressable>
   );
 }
@@ -90,6 +95,7 @@ const styles = StyleSheet.create({
   },
   progress: { height: 3, backgroundColor: colors.primary },
   info: { flex: 1, justifyContent: 'center' },
+  menu: { justifyContent: 'center' },
   name: { color: colors.text, fontSize: 15 },
   meta: { color: colors.muted, fontSize: 12, marginTop: 4 },
 });

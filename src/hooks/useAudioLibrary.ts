@@ -67,5 +67,5 @@ export function useAudioLibrary() {
     return () => sub.remove();
   }, [load]);
 
-  return { granted, tracks, loading, error, requestAccess };
+  return { granted, tracks, loading, error, requestAccess, reload: load };
 }

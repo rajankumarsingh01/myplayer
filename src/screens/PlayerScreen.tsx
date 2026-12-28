@@ -51,7 +51,7 @@ async function applyRotation(mode: RotateMode, uri: string, isActive: () => bool
 
 export default function PlayerScreen({ route, navigation }: Props) {
   const { videos } = useVideoLibrary();
-  const { videoId, external } = route.params;
+  const { videoId, external, queue } = route.params;
   const brightnessRef = useRef(0.5);
   const [mode, setMode] = useState<RotateMode>(savedMode);
 
@@ -73,8 +73,14 @@ export default function PlayerScreen({ route, navigation }: Props) {
   );
 
   const video = externalVideo ?? videos.find((v) => v.id === videoId);
-  const siblings =
-    video && !externalVideo ? videos.filter((v) => v.folderId === video.folderId) : [];
+  const siblings: VideoItem[] =
+    !video || externalVideo
+      ? []
+      : queue
+        ? queue
+            .map((id) => videos.find((v) => v.id === id))
+            .filter((v): v is VideoItem => !!v)
+        : videos.filter((v) => v.folderId === video.folderId);
   const index = siblings.findIndex((v) => v.id === video?.id);
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index >= 0 ? siblings[index + 1] : undefined;

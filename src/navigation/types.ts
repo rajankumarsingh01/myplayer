@@ -10,7 +10,8 @@ export type TabParamList = {
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   VideoList: { folderId: string; title: string };
-  Player: { videoId: string; external?: { uri: string; name: string } };
+  Player: { videoId: string; external?: { uri: string; name: string }; queue?: string[] };
+  Playlist: { kind: 'video' | 'audio'; playlistId: string; title: string };
   Transfer: undefined;
   About: undefined;
   NowPlaying: undefined;

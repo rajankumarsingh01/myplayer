@@ -12,6 +12,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import FolderRow from '../components/FolderRow';
 import PermissionView from '../components/PermissionView';
+import PlaylistList from '../components/PlaylistList';
 import SearchBar from '../components/SearchBar';
 import VideoCollection from '../components/VideoCollection';
 import { Thumbnail } from '../components/VideoRow';
@@ -25,6 +26,7 @@ import { getPosition } from '../utils/playbackStore';
 const TABS = [
   { key: 'videos', label: 'Videos' },
   { key: 'folders', label: 'Folders' },
+  { key: 'playlists', label: 'Playlists' },
   { key: 'history', label: 'History' },
 ] as const;
 
@@ -122,6 +124,13 @@ export default function VideosScreen() {
           header={continueStrip}
           refreshing={loading}
           onRefresh={reload}
+        />
+      ) : tab === 'playlists' ? (
+        <PlaylistList
+          kind="video"
+          onOpen={(playlistId, title) =>
+            navigation.navigate('Playlist', { kind: 'video', playlistId, title })
+          }
         />
       ) : tab === 'history' ? (
         <VideoCollection

@@ -9,12 +9,16 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import AudioRow from '../components/AudioRow';
+import MediaMenu, { type MediaTarget } from '../components/MediaMenu';
+import PlaylistList from '../components/PlaylistList';
 import { useAudioPlayer } from '../context/AudioPlayerContext';
 import { useAudioLibrary } from '../hooks/useAudioLibrary';
+import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import type { AudioTrack } from '../types/audio';
-import { formatDuration } from '../utils/format';
-import { getPlaylist, savePlaylist } from '../utils/playlistStore';
 
 function shuffle(list: AudioTrack[]) {
   const copy = [...list];
@@ -26,25 +30,15 @@ function shuffle(list: AudioTrack[]) {
 }
 
 export default function AudioListScreen() {
-  const { granted, tracks, loading, error, requestAccess } = useAudioLibrary();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { granted, tracks, loading, error, requestAccess, reload } = useAudioLibrary();
   const { track, playList } = useAudioPlayer();
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'all' | 'playlist'>('all');
-  const [playlist, setPlaylist] = useState(getPlaylist);
+  const [tab, setTab] = useState<'all' | 'playlists'>('all');
+  const [target, setTarget] = useState<MediaTarget | null>(null);
 
-  const base =
-    tab === 'all' ? tracks : tracks.filter((t) => playlist.includes(t.id));
-  const shown = base.filter((t) =>
-    t.title.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
-  const togglePlaylist = (id: string) => {
-    const nextList = playlist.includes(id)
-      ? playlist.filter((x) => x !== id)
-      : [...playlist, id];
-    setPlaylist(nextList);
-    savePlaylist(nextList);
-  };
+  const search = query.trim().toLowerCase();
+  const shown = tracks.filter((t) => t.title.toLowerCase().includes(search));
 
   if (loading) {
     return (
@@ -57,10 +51,8 @@ export default function AudioListScreen() {
   if (!granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.empty}>
-          Gaane dikhane ke liye audio permission chahiye
-        </Text>
-        <Pressable style={styles.chipOn} onPress={requestAccess}>
+        <Text style={styles.empty}>Gaane dikhane ke liye audio permission chahiye</Text>
+        <Pressable style={[styles.chip, styles.chipOn]} onPress={requestAccess}>
           <Text style={styles.chipText}>Permission do</Text>
         </Pressable>
       </View>
@@ -79,16 +71,16 @@ export default function AudioListScreen() {
 
       <View style={styles.tabs}>
         <Pressable
-          style={tab === 'all' ? styles.chipOn : styles.chip}
+          style={[styles.chip, tab === 'all' && styles.chipOn]}
           onPress={() => setTab('all')}
         >
           <Text style={styles.chipText}>Sab gaane</Text>
         </Pressable>
         <Pressable
-          style={tab === 'playlist' ? styles.chipOn : styles.chip}
-          onPress={() => setTab('playlist')}
+          style={[styles.chip, tab === 'playlists' && styles.chipOn]}
+          onPress={() => setTab('playlists')}
         >
-          <Text style={styles.chipText}>Meri playlist</Text>
+          <Text style={styles.chipText}>Playlists</Text>
         </Pressable>
         <Pressable
           style={styles.chip}
@@ -100,33 +92,35 @@ export default function AudioListScreen() {
 
       {error && <Text style={styles.empty}>{error}</Text>}
 
-      <FlatList
-        data={shown}
-        keyExtractor={(item) => item.id}
-        ListEmptyComponent={<Text style={styles.empty}>Koi gaana nahi</Text>}
-        renderItem={({ item, index }) => (
-          <Pressable style={styles.row} onPress={() => playList(shown, index)}>
-            <View style={styles.info}>
-              <Text
-                style={[
-                  styles.title,
-                  track?.id === item.id && { color: colors.primary },
-                ]}
-                numberOfLines={1}
-              >
-                {item.title}
-              </Text>
-              <Text style={styles.meta}>{formatDuration(item.duration)}</Text>
-            </View>
-            <Pressable onPress={() => togglePlaylist(item.id)} hitSlop={12}>
-              <Ionicons
-                name={playlist.includes(item.id) ? 'heart' : 'heart-outline'}
-                size={22}
-                color={colors.primary}
-              />
-            </Pressable>
-          </Pressable>
-        )}
+      {tab === 'playlists' ? (
+        <PlaylistList
+          kind="audio"
+          onOpen={(playlistId, title) =>
+            navigation.navigate('Playlist', { kind: 'audio', playlistId, title })
+          }
+        />
+      ) : (
+        <FlatList
+          data={shown}
+          keyExtractor={(item) => item.id}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<Text style={styles.empty}>Koi gaana nahi</Text>}
+          renderItem={({ item, index }) => (
+            <AudioRow
+              item={item}
+              active={track?.id === item.id}
+              onPress={() => playList(shown, index)}
+              onMenu={() => setTarget({ ...item, kind: 'audio', name: item.title })}
+            />
+          )}
+        />
+      )}
+
+      <MediaMenu
+        target={target}
+        onClose={() => setTarget(null)}
+        onChanged={() => {}}
+        onDeleted={reload}
       />
     </View>
   );
@@ -157,22 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.card,
   },
-  chipOn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-  },
+  chipOn: { backgroundColor: colors.primary },
   chipText: { color: colors.text, fontSize: 13 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  info: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontSize: 15 },
-  meta: { color: colors.muted, fontSize: 12 },
   empty: { color: colors.muted, textAlign: 'center', padding: 16 },
 });

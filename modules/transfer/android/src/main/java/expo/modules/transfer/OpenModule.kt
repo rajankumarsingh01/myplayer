@@ -1,9 +1,12 @@
 package expo.modules.transfer
 
+import android.content.ClipData
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -27,6 +30,43 @@ class OpenModule : Module() {
     AsyncFunction("videoShape") { uri: String ->
       shapeOf(uri)
     }
+
+    AsyncFunction("share") { id: String, kind: String ->
+      share(id, kind)
+    }
+
+    AsyncFunction("fileSize") { id: String, kind: String ->
+      sizeOf(id, kind)
+    }
+  }
+
+  private fun mediaUri(id: String, kind: String): Uri? {
+    val number = id.toLongOrNull() ?: return null
+    val collection =
+      if (kind == "audio") MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+      else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    return ContentUris.withAppendedId(collection, number)
+  }
+
+  private fun share(id: String, kind: String): Boolean {
+    val uri = mediaUri(id, kind) ?: return false
+    val activity = appContext.currentActivity ?: return false
+    val send = Intent(Intent.ACTION_SEND).apply {
+      type = if (kind == "audio") "audio/*" else "video/*"
+      putExtra(Intent.EXTRA_STREAM, uri)
+      clipData = ClipData.newRawUri("", uri)
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    activity.startActivity(Intent.createChooser(send, "Share karo"))
+    return true
+  }
+
+  private fun sizeOf(id: String, kind: String): Double? {
+    val uri = mediaUri(id, kind) ?: return null
+    val context = appContext.reactContext ?: return null
+    return context.contentResolver
+      .query(uri, arrayOf(MediaStore.MediaColumns.SIZE), null, null, null)
+      ?.use { if (it.moveToFirst()) it.getLong(0).toDouble() else null }
   }
 
   private fun read(intent: Intent): Map<String, String>? {

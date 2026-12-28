@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import Storage from 'expo-sqlite/kv-store';
 import OptionPanel from './player/OptionPanel';
+import MediaMenu, { type MediaTarget } from './MediaMenu';
+import { useVideoLibrary } from '../context/VideoLibraryContext';
 import VideoRow, { Thumbnail } from './VideoRow';
 import { colors } from '../theme/colors';
 import type { VideoItem } from '../types/media';
@@ -76,6 +78,8 @@ type Props = {
   keepOrder?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
+  playlistId?: string;
+  onChanged?: () => void;
 };
 
 export default function VideoCollection(props: Props) {
@@ -85,6 +89,18 @@ export default function VideoCollection(props: Props) {
   const [sort, setSort] = useState(() => Storage.getItemSync('video-sort') ?? 'new');
   const [grid, setGrid] = useState(() => Storage.getItemSync('video-grid') !== 'off');
   const [sortOpen, setSortOpen] = useState(false);
+  const [target, setTarget] = useState<MediaTarget | null>(null);
+  const { reload } = useVideoLibrary();
+
+  const openMenu = (video: VideoItem) =>
+    setTarget({
+      kind: 'video',
+      id: video.id,
+      uri: video.uri,
+      name: video.filename,
+      duration: video.duration,
+      date: video.date,
+    });
 
   const columns = grid ? (width > height ? 4 : 2) : 1;
   const videos = props.keepOrder ? props.videos : sortVideos(props.videos, sort);
@@ -138,7 +154,13 @@ export default function VideoCollection(props: Props) {
           }
           if (!grid) {
             const video = item.videos[0];
-            return <VideoRow video={video} onPress={() => props.onPress(video)} />;
+            return (
+              <VideoRow
+                video={video}
+                onPress={() => props.onPress(video)}
+                onMenu={() => openMenu(video)}
+              />
+            );
           }
           return (
             <View style={styles.gridRow}>
@@ -147,11 +169,17 @@ export default function VideoCollection(props: Props) {
                   key={video.id}
                   style={styles.cell}
                   onPress={() => props.onPress(video)}
+                  onLongPress={() => openMenu(video)}
                 >
                   <Thumbnail video={video} />
-                  <Text style={styles.name} numberOfLines={2}>
-                    {video.filename}
-                  </Text>
+                  <View style={styles.nameRow}>
+                    <Text style={[styles.name, styles.flexName]} numberOfLines={2}>
+                      {video.filename}
+                    </Text>
+                    <Pressable onPress={() => openMenu(video)} hitSlop={10}>
+                      <Ionicons name="ellipsis-vertical" size={16} color={colors.muted} />
+                    </Pressable>
+                  </View>
                 </Pressable>
               ))}
               {Array.from({ length: columns - item.videos.length }, (_, i) => (
@@ -159,6 +187,17 @@ export default function VideoCollection(props: Props) {
               ))}
             </View>
           );
+        }}
+      />
+
+      <MediaMenu
+        target={target}
+        playlistId={props.playlistId}
+        onClose={() => setTarget(null)}
+        onChanged={() => props.onChanged?.()}
+        onDeleted={() => {
+          reload();
+          props.onChanged?.();
         }}
       />
 
@@ -207,5 +246,7 @@ const styles = StyleSheet.create({
   cell: { flex: 1 },
   name: { color: colors.text, fontSize: 13, marginTop: 6 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 48 },
+  nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  flexName: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
 });
