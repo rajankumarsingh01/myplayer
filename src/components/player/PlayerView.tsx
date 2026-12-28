@@ -15,6 +15,8 @@ import { useWatchSync } from '../../hooks/useWatchSync';
 import { useAudioPlayer } from '../../context/AudioPlayerContext';
 import { usePlayerGestures } from '../../hooks/usePlayerGestures';
 import { useStudy } from '../../hooks/useStudy';
+import SoundPanel from '../SoundPanel';
+import { useSound } from '../../utils/soundStore';
 import { useSubtitles } from '../../hooks/useSubtitles';
 import { useZoom } from '../../hooks/useZoom';
 import type { VideoItem } from '../../types/media';
@@ -35,7 +37,7 @@ const LOOP_LABELS = {
 } as const;
 const SLEEP_MINUTES = [15, 30, 45, 60];
 
-type Panel = 'speed' | 'audio' | 'subs' | 'more' | 'sleep' | 'study' | 'watch' | null;
+type Panel = 'speed' | 'audio' | 'subs' | 'more' | 'sleep' | 'sound' | 'study' | 'watch' | null;
 
 type Track = AudioTrack | SubtitleTrack;
 
@@ -128,6 +130,8 @@ export default function PlayerView({
   useEffect(() => {
     player.loop = loop === 'one' && sleep !== 'end';
   }, [player, loop, sleep]);
+
+  const sound = useSound(player);
 
   const showFeedback = (text: string | null, autoHide?: boolean) => {
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
@@ -387,6 +391,13 @@ export default function PlayerView({
       onPress: () => setPanel('sleep'),
     },
     {
+      key: 'sound',
+      icon: 'options-outline',
+      label: 'Equalizer',
+      active: sound.boost > 0 || sound.preset !== 'Flat',
+      onPress: () => setPanel('sound'),
+    },
+    {
       key: 'study',
       icon: 'school-outline',
       label: 'Notes / A-B',
@@ -526,6 +537,12 @@ export default function PlayerView({
             />
           )}
 
+          {panel === 'sound' && (
+            <View style={styles.soundBox}>
+              <SoundPanel player={player} onClose={() => setPanel(null)} />
+            </View>
+          )}
+
           {panel === 'sleep' && (
             <OptionPanel
               title="Sleep timer"
@@ -634,6 +651,13 @@ export default function PlayerView({
 const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },
   night: { backgroundColor: 'rgba(40,15,0,0.45)' },
+  soundBox: {
+    position: 'absolute',
+    top: '8%',
+    alignSelf: 'center',
+    width: 320,
+    maxHeight: '84%',
+  },
   subtitleBox: {
     position: 'absolute',
     left: 24,

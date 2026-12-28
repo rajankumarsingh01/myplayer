@@ -10,6 +10,7 @@ import {
 import { useEventListener } from 'expo';
 import { createVideoPlayer, type VideoPlayer } from 'expo-video';
 import type { AudioTrack } from '../types/audio';
+import { useSound } from '../utils/soundStore';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
@@ -46,6 +47,7 @@ const AudioPlayerContext = createContext<AudioPlayerValue | null>(null);
 
 export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [player] = useState(getPlayer);
+  useSound(player);
   const [track, setTrack] = useState<AudioTrack | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -4,6 +4,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import * as Brightness from 'expo-brightness';
 import type { VideoPlayer } from 'expo-video';
 import { formatDuration } from '../utils/format';
+import { getSound, setBoost } from '../utils/soundStore';
 import type { Zoom } from './useZoom';
 
 type Options = {
@@ -82,7 +83,7 @@ export function usePlayerGestures({
           d.startValue = brightnessRef.current;
         } else {
           d.mode = 'volume';
-          d.startValue = player.volume;
+          d.startValue = player.volume >= 1 ? 1 + getSound().boost / 100 : player.volume;
         }
       }
 
@@ -101,11 +102,13 @@ export function usePlayerGestures({
         return;
       }
 
-      const value = clamp(d.startValue - e.translationY / (height * 0.7), 0, 1);
+      const max = d.mode === 'volume' ? 2 : 1;
+      const value = clamp(d.startValue - e.translationY / (height * 0.7), 0, max);
       const percent = `${Math.round(value * 100)}%`;
 
       if (d.mode === 'volume') {
-        player.volume = value;
+        player.volume = Math.min(1, value);
+        setBoost(Math.round((Math.max(0, value - 1) * 100) / 5) * 5);
         onFeedback(`Volume ${percent}`);
       } else {
         brightnessRef.current = value;

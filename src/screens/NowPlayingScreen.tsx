@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import SoundPanel from '../components/SoundPanel';
 import { useEventListener } from 'expo';
 import Slider from '@react-native-community/slider';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +21,7 @@ export default function NowPlayingScreen() {
   const { player, track } = audio;
   const [position, setPosition] = useState(player.currentTime || 0);
   const [drag, setDrag] = useState<number | null>(null);
+  const [soundOpen, setSoundOpen] = useState(false);
 
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     setPosition(currentTime);
@@ -94,7 +96,19 @@ export default function NowPlayingScreen() {
         <Pressable onPress={audio.next} hitSlop={12}>
           <Ionicons name="play-skip-forward" size={32} color={colors.text} />
         </Pressable>
-        <View style={styles.spacer} />
+        <Pressable onPress={() => setSoundOpen(true)} hitSlop={12}>
+          <Ionicons name="options-outline" size={26} color={colors.text} />
+        </Pressable>
+        <Modal
+          visible={soundOpen}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setSoundOpen(false)}
+        >
+          <View style={{ flex: 1, justifyContent: 'flex-end', padding: 12, paddingBottom: 32 }}>
+            <SoundPanel player={player} onClose={() => setSoundOpen(false)} />
+          </View>
+        </Modal>
       </View>
 
       <Text style={styles.meta}>
