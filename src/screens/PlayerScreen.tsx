@@ -9,6 +9,7 @@ import PlayerView from '../components/player/PlayerView';
 import { useVideoLibrary } from '../context/VideoLibraryContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { VideoItem } from '../types/media';
+import { addHistory } from '../utils/historyStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Player'>;
 
@@ -78,6 +79,10 @@ export default function PlayerScreen({ route, navigation }: Props) {
   const prev = index > 0 ? siblings[index - 1] : undefined;
   const next = index >= 0 ? siblings[index + 1] : undefined;
   const uri = video?.uri;
+
+  useEffect(() => {
+    if (!external) addHistory(videoId);
+  }, [videoId, external]);
 
   useEffect(() => {
     Brightness.getBrightnessAsync().then((value) => {

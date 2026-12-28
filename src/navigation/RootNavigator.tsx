@@ -5,17 +5,14 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/HomeScreen';
-import ComingSoonScreen from '../screens/ComingSoonScreen';
-import VideoFoldersScreen from '../screens/VideoFoldersScreen';
 import VideoListScreen from '../screens/VideoListScreen';
 import PlayerScreen from '../screens/PlayerScreen';
-import AudioListScreen from '../screens/AudioListScreen';
 import NowPlayingScreen from '../screens/NowPlayingScreen';
 import TransferScreen from '../screens/TransferScreen';
 import AboutScreen from '../screens/AboutScreen';
 import { miniPlayerLayout } from '../components/MiniPlayer';
 import { colors } from '../theme/colors';
+import Tabs from './Tabs';
 import type { RootStackParamList } from './types';
 import { useOpenFiles } from './useOpenFiles';
 
@@ -41,16 +38,10 @@ export default function RootNavigator() {
   return (
     <NavigationContainer ref={navigationRef} theme={theme} onReady={() => setReady(true)}>
       <Stack.Navigator screenLayout={miniPlayerLayout}>
-        <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="VideoFolders" component={VideoFoldersScreen} options={{ title: 'Videos' }} />
+        <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen
           name="VideoList"
           component={VideoListScreen}
-          options={({ route }) => ({ title: route.params.title })}
-        />
-        <Stack.Screen
-          name="ComingSoon"
-          component={ComingSoonScreen}
           options={({ route }) => ({ title: route.params.title })}
         />
         <Stack.Screen
@@ -58,7 +49,6 @@ export default function RootNavigator() {
           component={PlayerScreen}
           options={{ headerShown: false, statusBarHidden: true, navigationBarHidden: true }}
         />
-        <Stack.Screen name="AudioList" component={AudioListScreen} options={{ title: 'Audio' }} />
         <Stack.Screen name="NowPlaying" component={NowPlayingScreen} options={{ title: 'Ab chal raha hai' }} />
         <Stack.Screen name="Transfer" component={TransferScreen} options={{ title: 'Transfer' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
