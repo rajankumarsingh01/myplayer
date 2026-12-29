@@ -57,7 +57,7 @@ export default function MeScreen() {
       <Row
         icon="lock-closed-outline"
         title="Private folder"
-        text="Screen lock"
+        text="PIN lock"
         onPress={() => navigation.navigate('Private')}
       />
       <Row

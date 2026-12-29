@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { Ionicons } from '@expo/vector-icons';
 import Tools, { type PrivateFile } from '../../modules/transfer/tools';
+import PinGate from '../components/PinGate';
 import { useAudioPlayer } from '../context/AudioPlayerContext';
 import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
@@ -13,41 +13,24 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Private'>;
 export default function PrivateScreen({ navigation }: Props) {
   const [unlocked, setUnlocked] = useState(false);
   const [files, setFiles] = useState<PrivateFile[]>([]);
-  const asking = useRef(false);
   const { playList } = useAudioPlayer();
 
   const load = useCallback(() => {
     Tools.privateList().then(setFiles).catch(() => setFiles([]));
   }, []);
 
-  const unlock = useCallback(async () => {
-    if (asking.current) return;
-    asking.current = true;
-    try {
-      const level = await LocalAuthentication.getEnrolledLevelAsync();
-      if (level === LocalAuthentication.SecurityLevel.NONE) {
-        Alert.alert('Pehle phone me screen lock lagao');
-        return;
-      }
-      const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Private folder kholo',
-      });
-      if (result.success) {
-        setUnlocked(true);
-        load();
-      }
-    } finally {
-      asking.current = false;
-    }
-  }, [load]);
+  const [changing, setChanging] = useState(false);
 
+  // Lock again when the app goes to the background
   useEffect(() => {
-    unlock();
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && !asking.current) setUnlocked(false);
+      if (state === 'background') {
+        setUnlocked(false);
+        setChanging(false);
+      }
     });
     return () => sub.remove();
-  }, [unlock]);
+  }, []);
 
   const open = (file: PrivateFile) => {
     const id = `ext:${file.name}`;
@@ -65,13 +48,13 @@ export default function PrivateScreen({ navigation }: Props) {
 
   const restore = async (file: PrivateFile) => {
     const ok = await Tools.restore(file.kind, file.name).catch(() => false);
-    Alert.alert(ok ? 'Wapas aa gayi (MyPlayer folder me)' : 'Wapas nahi aa paayi');
+    Alert.alert(ok ? 'Restored to the MyPlayer folder' : 'Could not restore the file');
     load();
   };
 
   const remove = (file: PrivateFile) =>
-    Alert.alert('Hamesha ke liye delete?', file.name, [
-      { text: 'Nahi', style: 'cancel' },
+    Alert.alert('Delete permanently?', file.name, [
+      { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
@@ -83,13 +66,17 @@ export default function PrivateScreen({ navigation }: Props) {
 
   if (!unlocked) {
     return (
-      <View style={styles.center}>
-        <Ionicons name="lock-closed-outline" size={56} color={colors.primary} />
-        <Pressable style={styles.button} onPress={unlock}>
-          <Text style={styles.buttonText}>Kholo</Text>
-        </Pressable>
-      </View>
+      <PinGate
+        onDone={() => {
+          setUnlocked(true);
+          load();
+        }}
+      />
     );
+  }
+
+  if (changing) {
+    return <PinGate change onDone={() => setChanging(false)} />;
   }
 
   return (
@@ -98,11 +85,17 @@ export default function PrivateScreen({ navigation }: Props) {
       data={files}
       keyExtractor={(item) => `${item.kind}:${item.name}`}
       ListHeaderComponent={
-        <Text style={styles.warning}>
-          App uninstall karne se pehle yahan ki files wapas nikal lo.
-        </Text>
+        <View>
+          <Text style={styles.warning}>
+            No PIN recovery. Uninstalling the app or "Clear data" permanently deletes these files.
+            Restore anything you want to keep first.
+          </Text>
+          <Pressable style={styles.button} onPress={() => setChanging(true)}>
+            <Text style={styles.buttonText}>Change PIN</Text>
+          </Pressable>
+        </View>
       }
-      ListEmptyComponent={<Text style={styles.meta}>Abhi kuch nahi hai</Text>}
+      ListEmptyComponent={<Text style={styles.meta}>Nothing here yet</Text>}
       renderItem={({ item }) => (
         <Pressable style={styles.row} onPress={() => open(item)}>
           <Ionicons
@@ -130,16 +123,11 @@ export default function PrivateScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 20,
-    backgroundColor: colors.background,
-  },
   button: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 32,
-    paddingVertical: 12,
     borderRadius: 24,
     backgroundColor: colors.primary,
   },

@@ -36,7 +36,7 @@ export default function LaptopScreen() {
       if (result.error) setMessage(result.error);
       else setSession(result);
     } catch {
-      setMessage('Server shuru nahi hua');
+      setMessage('Could not start');
     }
   }, []);
 
@@ -76,35 +76,40 @@ export default function LaptopScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {session ? (
         <View style={styles.card}>
-          <Text style={styles.muted}>Laptop ke browser me ye address kholo</Text>
+          <Text style={styles.muted}>Type this full address, with https://, in the laptop browser</Text>
           {session.urls.map((url) => (
             <Text key={url} style={styles.url} selectable>
               {url}
             </Text>
           ))}
+          <Text style={styles.muted}>
+            The browser will warn once. Choose Advanced, then Proceed. To verify, the certificate
+            SHA-256 fingerprint there must match:
+          </Text>
+          <Text style={styles.muted} selectable>{session.fingerprint}</Text>
           <Text style={styles.muted}>PIN</Text>
           <Text style={styles.pin}>{session.pin}</Text>
           <Pressable style={[styles.button, styles.primary]} onPress={pickFiles}>
-            <Text style={[styles.text, styles.onPrimary]}>Laptop ko files bhejo</Text>
+            <Text style={[styles.text, styles.onPrimary]}>Send files to laptop</Text>
           </Pressable>
           {sharedCount > 0 && (
             <Text style={styles.muted}>
-              {sharedCount} file laptop ke page par hain. Wahan se download karo.
+              Files on the laptop page: {sharedCount}. Download them there.
             </Text>
           )}
           <Pressable style={styles.button} onPress={stop}>
-            <Text style={styles.text}>Band karo</Text>
+            <Text style={styles.text}>Stop</Text>
           </Pressable>
         </View>
       ) : (
         <Pressable style={[styles.button, styles.primary]} onPress={start}>
-          <Text style={[styles.text, styles.onPrimary]}>Shuru karo</Text>
+          <Text style={[styles.text, styles.onPrimary]}>Start</Text>
         </Pressable>
       )}
 
       {asking && (
         <View style={styles.card}>
-          <Text style={styles.text}>{asking} judna chahta hai</Text>
+          <Text style={styles.text}>{asking} wants to connect</Text>
           <View style={styles.row}>
             <Pressable style={[styles.button, styles.primary]} onPress={() => answer(true)}>
               <Text style={[styles.text, styles.onPrimary]}>Allow</Text>
@@ -133,19 +138,18 @@ export default function LaptopScreen() {
         <Text key={`${file.name}-${index}`} style={file.ok ? styles.text : styles.warning}>
           {file.sent
             ? file.ok
-              ? 'Bhej di'
-              : 'Nahi gayi'
+              ? 'Sent'
+              : 'Not sent'
             : file.ok
-              ? 'Aa gayi'
-              : 'Nahi aayi'}
+              ? 'Received'
+              : 'Not received'}
           : {file.name}
         </Text>
       ))}
 
       <Text style={styles.muted}>
-        Laptop aur phone ek hi Wi-Fi par hon, ya laptop phone ke hotspot se juda ho. Files
-        Download/MyPlayer me aati hain. Connection encrypted nahi hai, isliye public Wi-Fi par use
-        mat karo.
+        Use the same Wi-Fi, or connect the laptop to the phone hotspot. Turn off VPN. Keep this
+        screen open. Files are saved in Download/MyPlayer.
       </Text>
     </ScrollView>
   );

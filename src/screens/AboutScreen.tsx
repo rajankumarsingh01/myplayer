@@ -3,7 +3,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const PRIVACY_URL = 'https://github.com/rajankumarsingh01';
 const CONTACT_EMAIL = 'rajankrsingh200@gmail.com';
 

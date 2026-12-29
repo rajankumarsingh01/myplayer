@@ -7,7 +7,7 @@ type WebEvents = {
   onStopped: (event: { message: string }) => void;
 };
 
-export type WebSession = { urls: string[]; pin: string; error?: string };
+export type WebSession = { urls: string[]; pin: string; fingerprint?: string; error?: string };
 
 declare class WebModule extends NativeModule<WebEvents> {
   start(): Promise<WebSession>;

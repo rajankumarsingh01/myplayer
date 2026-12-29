@@ -13,10 +13,27 @@ import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.security.spec.ECGenParameterSpec
 import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.X509ExtendedKeyManager
+import java.security.Principal
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
+
+// Always serve the key of one alias, so the two transfer keys never mix
+private class FixedKey(private val base: X509ExtendedKeyManager, private val alias: String) :
+  X509ExtendedKeyManager() {
+  override fun chooseServerAlias(type: String, issuers: Array<Principal>?, socket: Socket?) =
+    if (type.startsWith("EC")) alias else null
+  override fun chooseEngineServerAlias(type: String, issuers: Array<Principal>?, engine: SSLEngine?) =
+    if (type.startsWith("EC")) alias else null
+  override fun getServerAliases(type: String, issuers: Array<Principal>?) = arrayOf(alias)
+  override fun getClientAliases(type: String, issuers: Array<Principal>?): Array<String>? = null
+  override fun chooseClientAlias(types: Array<String>?, issuers: Array<Principal>?, socket: Socket?): String? = null
+  override fun getCertificateChain(name: String) = base.getCertificateChain(name)
+  override fun getPrivateKey(name: String) = base.getPrivateKey(name)
+}
 
 object Tls {
   private const val STORE = "AndroidKeyStore"
@@ -29,11 +46,11 @@ object Tls {
       .joinToString("") { "%02x".format(it) }
 
   // Har receive session ke liye nayi key aur certificate
-  fun createServer(port: Int): Pair<SSLServerSocket, String> {
+  fun createServer(port: Int, alias: String = ALIAS, fresh: Boolean = true): Pair<SSLServerSocket, String> {
     val store = KeyStore.getInstance(STORE).apply { load(null) }
-    if (store.containsAlias(ALIAS)) store.deleteEntry(ALIAS)
-
-    val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
+    if (fresh && store.containsAlias(alias)) store.deleteEntry(alias)
+    if (!store.containsAlias(alias)) {
+    val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
       .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
       .setDigests(
         KeyProperties.DIGEST_NONE,
@@ -45,18 +62,20 @@ object Tls {
     val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, STORE)
     generator.initialize(spec)
     generator.generateKeyPair()
+    }
 
     val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
     keys.init(store, null)
     val context = SSLContext.getInstance("TLS")
-    context.init(keys.keyManagers, null, null)
+    val base = keys.keyManagers.filterIsInstance<X509ExtendedKeyManager>().first()
+    context.init(arrayOf(FixedKey(base, alias)), null, null)
 
     val server = context.serverSocketFactory.createServerSocket() as SSLServerSocket
     server.reuseAddress = true
     server.enabledProtocols = server.supportedProtocols.filter { it in VERSIONS }.toTypedArray()
     server.bind(InetSocketAddress(port))
 
-    return server to fingerprint(store.getCertificate(ALIAS).encoded)
+    return server to fingerprint(store.getCertificate(alias).encoded)
   }
 
   // Sirf wahi certificate chalega jiska fingerprint QR mein aaya.

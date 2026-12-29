@@ -42,7 +42,9 @@ private class WebRequest(
   val path: String,
   val query: String,
   val headers: Map<String, String>
-)
+) {
+  var ip = ""
+}
 
 private class SharedFile(val id: Int, val uri: Uri, val name: String, val size: Long)
 
@@ -61,6 +63,7 @@ class WebModule : Module() {
   private var tries = 0
   @Volatile private var server: ServerSocket? = null
   @Volatile private var token: String? = null
+  @Volatile private var tokenIp = ""
   @Volatile private var decision: ArrayBlockingQueue<Boolean>? = null
   @Volatile private var lastActivity = 0L
 
@@ -95,11 +98,12 @@ class WebModule : Module() {
     stopServer()
     val addresses = privateAddresses()
     if (addresses.isEmpty()) {
-      return mapOf("error" to "Pehle Wi-Fi se judo ya phone ka hotspot on karo")
+      return mapOf("error" to "Connect to Wi-Fi or turn on the phone hotspot first")
     }
-    val socket = (8080..8090).firstNotNullOfOrNull { port ->
-      runCatching { ServerSocket(port) }.getOrNull()
-    } ?: return mapOf("error" to "Server shuru nahi hua, app band karke dobara kholo")
+    // same certificate every time, so the browser can remember it
+    val (socket, fingerprint) = (8443..8453).firstNotNullOfOrNull { port ->
+      runCatching { Tls.createServer(port, "myplayer-web", false) }.getOrNull()
+    } ?: return mapOf("error" to "Could not start. Close the app and open it again")
 
     val workers = Executors.newFixedThreadPool(8)
     val checker = Executors.newSingleThreadScheduledExecutor()
@@ -134,11 +138,12 @@ class WebModule : Module() {
 
     checker.scheduleWithFixedDelay({
       if (uploads.get() == 0 && System.currentTimeMillis() - lastActivity > IDLE_MS) {
-        stopWith("10 minute se kuch nahi hua, isliye band kar diya")
+        stopWith("Stopped after 10 minutes of no activity")
       }
     }, 30, 30, TimeUnit.SECONDS)
 
-    return mapOf("urls" to addresses.map { "http://$it:${socket.localPort}" }, "pin" to code)
+    return mapOf("urls" to addresses.map { "https://$it:${socket.localPort}" }, "pin" to code,
+      "fingerprint" to fingerprint.uppercase().chunked(2).joinToString(":"))
   }
 
   private fun stopServer() {
@@ -174,6 +179,7 @@ class WebModule : Module() {
         val input = BufferedInputStream(client.getInputStream())
         val output = client.getOutputStream()
         val request = readRequest(input) ?: return
+        request.ip = client.inetAddress.hostAddress.orEmpty()
 
         // DNS rebinding se bachne ke liye
         val hosts = privateAddresses().map { "$it:${owner.localPort}" }
@@ -211,7 +217,7 @@ class WebModule : Module() {
 
       request.method == "PUT" && request.path == "/api/upload" && ours ->
         if (authorized(request)) upload(request, input, output)
-        else reply(output, "401 Unauthorized", "PIN dobara daalo")
+        else reply(output, "401 Unauthorized", "Enter the PIN again")
 
       request.method == "GET" && request.path == "/api/files" ->
         if (authorized(request)) reply(output, "200 OK", fileList(), "application/json; charset=utf-8")
@@ -219,7 +225,7 @@ class WebModule : Module() {
 
       request.method == "GET" && request.path == "/api/download" ->
         if (authorized(request)) download(request, output)
-        else reply(output, "401 Unauthorized", "PIN dobara daalo")
+        else reply(output, "401 Unauthorized", "Enter the PIN again")
 
       else -> reply(output, "404 Not Found")
     }
@@ -227,6 +233,7 @@ class WebModule : Module() {
 
   private fun authorized(request: WebRequest): Boolean {
     val current = token ?: return false
+    if (request.ip != tokenIp) return false
     return request.headers["cookie"].orEmpty().split(';').any { it.trim() == "mp=$current" }
   }
 
@@ -239,7 +246,7 @@ class WebModule : Module() {
   ) {
     val length = request.headers["content-length"]?.toIntOrNull() ?: 0
     if (length !in 1..16) {
-      reply(output, "400 Bad Request", "PIN 6 digit ka hota hai")
+      reply(output, "400 Bad Request", "The PIN has 6 digits")
       return
     }
     val body = ByteArray(length)
@@ -254,12 +261,12 @@ class WebModule : Module() {
     var locked = false
     val problem: Pair<String, String>? = synchronized(lock) {
       when {
-        server !== owner -> "503 Service Unavailable" to "Phone par band ho chuka hai"
-        decision != null -> "429 Too Many Requests" to "Phone par pehle wala Allow baaki hai"
+        server !== owner -> "503 Service Unavailable" to "Stopped on the phone"
+        decision != null -> "429 Too Many Requests" to "Another request is waiting on the phone"
         String(body).trim() != pin -> {
           tries++
           locked = tries >= MAX_PIN_TRIES
-          "401 Unauthorized" to "Galat PIN"
+          "401 Unauthorized" to "Wrong PIN"
         }
         else -> {
           decision = queue
@@ -270,7 +277,7 @@ class WebModule : Module() {
 
     if (problem != null) {
       reply(output, problem.first, problem.second)
-      if (locked) stopWith("5 baar galat PIN aaya, isliye band kar diya")
+      if (locked) stopWith("Stopped after 5 wrong PIN attempts")
       return
     }
 
@@ -280,17 +287,18 @@ class WebModule : Module() {
     synchronized(lock) { if (decision === queue) decision = null }
 
     if (!allowed || server !== owner) {
-      reply(output, "403 Forbidden", "Phone par Allow nahi kiya gaya")
+      reply(output, "403 Forbidden", "Not allowed on the phone")
       return
     }
 
     val bytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
     val next = bytes.joinToString("") { "%02x".format(it) }
+    tokenIp = request.ip
     token = next
     reply(
       output,
       "200 OK",
-      extra = listOf("Set-Cookie: mp=$next; HttpOnly; SameSite=Strict; Path=/")
+      extra = listOf("Set-Cookie: mp=$next; HttpOnly; Secure; SameSite=Strict; Path=/")
     )
   }
 
@@ -307,7 +315,7 @@ class WebModule : Module() {
     val name = cleanName(URLDecoder.decode(raw, "UTF-8"))
 
     if (StatFs(Environment.getExternalStorageDirectory().path).availableBytes < length + SPARE_BYTES) {
-      reply(output, "507 Insufficient Storage", "Phone me jagah kam hai")
+      reply(output, "507 Insufficient Storage", "Not enough space on the phone")
       return
     }
 
@@ -318,7 +326,7 @@ class WebModule : Module() {
       reply(output, "200 OK")
     } catch (e: Exception) {
       sendEvent("onFile", mapOf("name" to name, "ok" to false))
-      runCatching { reply(output, "500 Internal Server Error", "Save nahi hui") }
+      runCatching { reply(output, "500 Internal Server Error", "Could not save") }
     } finally {
       uploads.decrementAndGet()
       lastActivity = System.currentTimeMillis()
@@ -367,7 +375,7 @@ class WebModule : Module() {
       ?.toIntOrNull()
     val file = shared.firstOrNull { it.id == id }
     if (file == null) {
-      reply(output, "404 Not Found", "File nahi mili")
+      reply(output, "404 Not Found", "File not found")
       return
     }
 
@@ -436,7 +444,7 @@ class WebModule : Module() {
         put(MediaStore.Downloads.IS_PENDING, 1)
       }
       val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-        ?: throw IOException("File ban nahi paayi")
+        ?: throw IOException("Could not create the file")
       try {
         resolver.openOutputStream(uri)!!.use { copy(input, it, name, length) }
         val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
@@ -464,7 +472,7 @@ class WebModule : Module() {
     var reported = 0L
     while (done < length) {
       val count = input.read(buffer, 0, minOf(buffer.size.toLong(), length - done).toInt())
-      if (count < 0) throw IOException("Beech me ruk gaya")
+      if (count < 0) throw IOException("Transfer interrupted")
       output.write(buffer, 0, count)
       done += count
       val now = System.currentTimeMillis()
