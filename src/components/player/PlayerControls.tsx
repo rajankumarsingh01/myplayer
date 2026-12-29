@@ -9,6 +9,7 @@ import { formatDuration } from '../../utils/format';
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 type Props = {
+  basic?: boolean;
   title: string;
   playing: boolean;
   position: number;
@@ -78,16 +79,24 @@ export default function PlayerControls(props: Props) {
           </Text>
           <IconButton icon="musical-notes-outline" onPress={props.onAudio} />
           <IconButton icon="chatbox-ellipses-outline" onPress={props.onSubtitles} />
-          <IconButton icon="ellipsis-vertical" onPress={props.onMore} />
+          {!props.basic && <IconButton icon="ellipsis-vertical" onPress={props.onMore} />}
         </View>
 
         <View style={[styles.quick, sides]} pointerEvents="box-none">
           <IconButton icon="phone-landscape-outline" onPress={props.onRotate} />
-          <IconButton icon="albums-outline" onPress={props.onPip} />
-          <IconButton
-            icon={props.background ? 'headset' : 'headset-outline'}
-            onPress={props.onBackground}
-          />
+          {props.basic ? (
+            <View style={styles.pill}>
+              <Text style={styles.text}>VLC</Text>
+            </View>
+          ) : (
+            <>
+              <IconButton icon="albums-outline" onPress={props.onPip} />
+              <IconButton
+                icon={props.background ? 'headset' : 'headset-outline'}
+                onPress={props.onBackground}
+              />
+            </>
+          )}
           <Pressable onPress={props.onToggleSpeed} style={styles.pill}>
             <Text style={styles.text}>{props.speed}x</Text>
           </Pressable>

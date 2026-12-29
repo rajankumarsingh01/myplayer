@@ -6,6 +6,7 @@ import Storage from 'expo-sqlite/kv-store';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Open from '../../modules/transfer/open';
 import PlayerView from '../components/player/PlayerView';
+import VlcPlayerView from '../components/player/VlcPlayerView';
 import { useVideoLibrary } from '../context/VideoLibraryContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { VideoItem } from '../types/media';
@@ -54,6 +55,8 @@ export default function PlayerScreen({ route, navigation }: Props) {
   const { videoId, external, queue } = route.params;
   const brightnessRef = useRef(0.5);
   const [mode, setMode] = useState<RotateMode>(savedMode);
+  // jin videos ke liye VLC engine chahiye
+  const [vlc, setVlc] = useState<Record<string, { reason: string | null; start: number }>>({});
 
   // "Open with" se aayi video library me nahi hoti
   const externalVideo = useMemo<VideoItem | undefined>(
@@ -125,18 +128,37 @@ export default function PlayerScreen({ route, navigation }: Props) {
     );
   }
 
+  const common = {
+    video,
+    hasPrev: !!prev,
+    hasNext: !!next,
+    onPrev: () => prev && navigation.setParams({ videoId: prev.id }),
+    onNext: () => next && navigation.setParams({ videoId: next.id }),
+    onBack: () => navigation.goBack(),
+    onRotate: rotate,
+  };
+  const fallback = vlc[video.id];
+
+  if (fallback) {
+    return (
+      <VlcPlayerView
+        key={video.id}
+        {...common}
+        startAt={fallback.start}
+        reason={fallback.reason}
+      />
+    );
+  }
+
   return (
     <PlayerView
       key={video.id}
-      video={video}
+      {...common}
       brightnessRef={brightnessRef}
-      hasPrev={!!prev}
-      hasNext={!!next}
-      onPrev={() => prev && navigation.setParams({ videoId: prev.id })}
-      onNext={() => next && navigation.setParams({ videoId: next.id })}
-      onBack={() => navigation.goBack()}
-      onRotate={rotate}
       onFirst={() => siblings[0] && navigation.setParams({ videoId: siblings[0].id })}
+      onUseVlc={(reason, start) =>
+        setVlc((all) => ({ ...all, [video.id]: { reason, start } }))
+      }
     />
   );
 }

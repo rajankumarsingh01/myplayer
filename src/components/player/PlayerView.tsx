@@ -21,6 +21,7 @@ import { useSubtitles } from '../../hooks/useSubtitles';
 import { useZoom } from '../../hooks/useZoom';
 import type { VideoItem } from '../../types/media';
 import { formatDuration } from '../../utils/format';
+import { safeUri } from '../../utils/mediaUri';
 import { getPosition, savePosition } from '../../utils/playbackStore';
 import { getSleep, setSleep, type Sleep } from '../../utils/sleepTimer';
 
@@ -56,6 +57,7 @@ type Props = {
   onFirst: () => void;
   onBack: () => void;
   onRotate: () => string;
+  onUseVlc: (reason: string | null, start: number) => void;
 };
 
 export default function PlayerView({
@@ -68,12 +70,13 @@ export default function PlayerView({
   onFirst,
   onBack,
   onRotate,
+  onUseVlc,
 }: Props) {
   const [resumeFrom] = useState(() => getPosition(video.id));
   const [position, setPosition] = useState(resumeFrom);
   const [duration, setDuration] = useState(video.duration);
   const [playing, setPlaying] = useState(true);
-  const [failed, setFailed] = useState(false);
+
   const [visible, setVisible] = useState(true);
   const [locked, setLocked] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
@@ -113,7 +116,7 @@ export default function PlayerView({
   }, [pauseAudio]);
 
   const player = useVideoPlayer(
-    { uri: video.uri, metadata: { title: video.filename } },
+    { uri: safeUri(video.uri), metadata: { title: video.filename } },
     (p) => {
       p.timeUpdateEventInterval = 0.2;
       p.preservesPitch = true;
@@ -189,8 +192,10 @@ export default function PlayerView({
     if (!isPlaying) save();
   });
 
-  useEventListener(player, 'statusChange', ({ status }) => {
-    setFailed(status === 'error');
+  useEventListener(player, 'statusChange', ({ status, error }) => {
+    if (status === 'error') {
+      onUseVlc(error?.message ?? 'Wajah pata nahi chali', positionRef.current);
+    }
   });
 
   useEventListener(player, 'playToEnd', () => {
@@ -355,6 +360,12 @@ export default function PlayerView({
   };
 
   const tiles: Tile[] = [
+    {
+      key: 'vlc',
+      icon: 'film-outline',
+      label: 'VLC engine',
+      onPress: () => onUseVlc(null, positionRef.current),
+    },
     {
       key: 'night',
       icon: night ? 'moon' : 'moon-outline',
@@ -634,14 +645,7 @@ export default function PlayerView({
             </Pressable>
           )}
 
-          {failed && (
-            <View style={styles.feedback}>
-              <Text style={styles.feedbackText}>Yeh video is phone par nahi chal rahi</Text>
-              <Pressable onPress={onBack}>
-                <Text style={styles.text}>Wapas jao</Text>
-              </Pressable>
-            </View>
-          )}
+
         </>
       )}
     </View>

@@ -7,9 +7,17 @@
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
     "owner": "rajankumarsingh",
-    "runtimeVersion": { "policy": "appVersion" },
-    "updates": { "url": "https://u.expo.dev/abaf4000-478d-44bf-bace-b043da6ec14a" },
-    "extra": { "eas": { "projectId": "abaf4000-478d-44bf-bace-b043da6ec14a" } },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/abaf4000-478d-44bf-bace-b043da6ec14a"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "abaf4000-478d-44bf-bace-b043da6ec14a"
+      }
+    },
     "android": {
       "package": "com.rajan.myplayer",
       "allowBackup": false,
@@ -20,8 +28,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "intentFilters": [
-        { "action": "VIEW", "category": ["DEFAULT"], "data": [{ "mimeType": "video/*" }] },
-        { "action": "VIEW", "category": ["DEFAULT"], "data": [{ "mimeType": "audio/*" }] }
+        {
+          "action": "VIEW",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "video/*" }]
+        },
+        {
+          "action": "VIEW",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "audio/*" }]
+        }
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -32,10 +48,39 @@
       ]
     },
     "plugins": [
-      ["expo-video", { "supportsBackgroundPlayback": true, "supportsPictureInPicture": true }],
-      ["expo-media-library", { "granularPermissions": ["video", "audio"] }],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": ["video", "audio"]
+        }
+      ],
       "expo-image",
-      ["expo-splash-screen", { "backgroundColor": "#0B0D12", "image": "./assets/splash-icon.png", "imageWidth": 180 }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0D12",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "packagingOptions": {
+              "pickFirst": ["**/libc++_shared.so"]
+            }
+          }
+        }
+      ]
     ]
   }
 }

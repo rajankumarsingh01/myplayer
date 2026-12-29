@@ -39,7 +39,7 @@ export default function AboutScreen() {
       <View style={styles.box}>
         <Text style={styles.boxTitle}>Open source</Text>
         <Text style={styles.muted}>
-          Built with React Native, Expo and ZXing. QR scanning uses Google code scanner.
+          Built with React Native, Expo and ZXing. QR scanning uses Google code scanner. Some videos play with libVLC by VideoLAN (LGPL).
         </Text>
       </View>
     </ScrollView>
