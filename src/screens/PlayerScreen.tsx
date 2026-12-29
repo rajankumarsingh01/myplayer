@@ -18,8 +18,8 @@ const MODES = ['auto', 'sensor', 'landscape', 'portrait'] as const;
 type RotateMode = (typeof MODES)[number];
 
 const LABELS: Record<RotateMode, string> = {
-  auto: 'Rotate: Auto (video ke hisaab se)',
-  sensor: 'Rotate: Phone ke saath',
+  auto: 'Rotate: Auto (match video)',
+  sensor: 'Rotate: Follow phone',
   landscape: 'Landscape lock',
   portrait: 'Portrait lock',
 };
@@ -123,7 +123,7 @@ export default function PlayerScreen({ route, navigation }: Props) {
   if (!video) {
     return (
       <View style={styles.center}>
-        <Text style={styles.text}>Video nahi mili</Text>
+        <Text style={styles.text}>Video not found</Text>
       </View>
     );
   }

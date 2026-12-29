@@ -49,7 +49,7 @@ export default function SoundPanel({ player, onClose }: Props) {
           thumbTintColor={colors.primary}
         />
         <Text style={styles.note}>
-          Zyada boost se awaaz phat sakti hai. Earphone me dheere badhao.
+          High boost can distort sound. Increase slowly with earphones.
         </Text>
 
         <View style={styles.chips}>
@@ -59,7 +59,7 @@ export default function SoundPanel({ player, onClose }: Props) {
               style={[styles.chip, sound.preset === name && styles.chipOn]}
               onPress={() => setPreset(name)}
             >
-              <Text style={styles.text}>{name}</Text>
+              <Text style={[styles.text, sound.preset === name && styles.onPrimary]}>{name}</Text>
             </Pressable>
           ))}
         </View>
@@ -83,7 +83,7 @@ export default function SoundPanel({ player, onClose }: Props) {
         ))}
 
         {sound.failed && (
-          <Text style={styles.warning}>Abhi effect nahi lag paaya. Video ya gaana chala kar dekho.</Text>
+          <Text style={styles.warning}>Effect not applied yet. Play a video or song and try again.</Text>
         )}
       </ScrollView>
     </View>
@@ -96,13 +96,14 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.94)',
+    backgroundColor: colors.card,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#fff', fontSize: 16, fontWeight: '600' },
   content: { gap: 10 },
   text: { color: '#fff', fontSize: 13 },
   note: { color: '#aaa', fontSize: 11 },
+  onPrimary: { color: colors.onPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingHorizontal: 12,

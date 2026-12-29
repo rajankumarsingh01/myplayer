@@ -28,7 +28,7 @@ export default function SubtitlePanel(props: Props) {
       <ScrollView contentContainerStyle={styles.content}>
         {props.tracks.length > 1 && (
           <>
-            <Text style={styles.heading}>Video ke andar wale</Text>
+            <Text style={styles.heading}>Built into the video</Text>
             {props.tracks.map((track) => (
               <Pressable
                 key={track.key}
@@ -47,25 +47,25 @@ export default function SubtitlePanel(props: Props) {
         )}
 
         <Pressable style={styles.button} onPress={props.onPick}>
-          <Text style={styles.text}>.srt file chuno</Text>
+          <Text style={styles.text}>Choose .srt file</Text>
         </Pressable>
 
         {props.loaded && (
           <>
             <View style={styles.row}>
               <Pressable style={styles.button} onPress={() => props.onShift(-0.5)}>
-                <Text style={styles.text}>Jaldi 0.5s</Text>
+                <Text style={styles.text}>Earlier 0.5s</Text>
               </Pressable>
               <Text style={styles.text}>
                 {props.offset > 0 ? '+' : ''}
                 {props.offset.toFixed(1)}s
               </Text>
               <Pressable style={styles.button} onPress={() => props.onShift(0.5)}>
-                <Text style={styles.text}>Der se 0.5s</Text>
+                <Text style={styles.text}>Later 0.5s</Text>
               </Pressable>
             </View>
             <Pressable onPress={props.onRemove}>
-              <Text style={styles.remove}>Subtitle hatao</Text>
+              <Text style={styles.remove}>Remove subtitle</Text>
             </Pressable>
           </>
         )}
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.92)',
+    backgroundColor: colors.card,
   },
   content: { gap: 12 },
   row: {

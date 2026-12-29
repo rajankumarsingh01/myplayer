@@ -1,3 +1,4 @@
+import { colors } from '../../theme/colors';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { WatchRole } from '../../hooks/useWatchSync';
@@ -19,7 +20,7 @@ export default function WatchPanel(props: Props) {
     <View style={styles.panel}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.row}>
-          <Text style={styles.title}>Saath mein dekho</Text>
+          <Text style={styles.title}>Watch together</Text>
           <Pressable onPress={props.onClose} hitSlop={12}>
             <Ionicons name="close" size={22} color="#fff" />
           </Pressable>
@@ -32,14 +33,14 @@ export default function WatchPanel(props: Props) {
               onPress={props.onHost}
               disabled={props.busy}
             >
-              <Text style={styles.text}>Host bano (QR dikhao)</Text>
+              <Text style={styles.text}>Host (show QR code)</Text>
             </Pressable>
             <Pressable
               style={styles.button}
               onPress={props.onJoin}
               disabled={props.busy}
             >
-              <Text style={styles.text}>Join karo (QR scan)</Text>
+              <Text style={styles.text}>Join (scan QR code)</Text>
             </Pressable>
           </>
         )}
@@ -52,12 +53,12 @@ export default function WatchPanel(props: Props) {
         )}
 
         {props.role === 'guest' && (
-          <Text style={styles.text}>Jud gaye. Ab host control karega</Text>
+          <Text style={styles.text}>Connected. The host controls playback</Text>
         )}
 
         {props.role !== 'none' && (
           <Pressable style={styles.button} onPress={props.onStop}>
-            <Text style={styles.text}>Band karo</Text>
+            <Text style={styles.text}>Stop</Text>
           </Pressable>
         )}
 
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
     width: 300,
     maxHeight: '88%',
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.92)',
+    backgroundColor: colors.card,
   },
   content: { gap: 12, padding: 16 },
   row: {

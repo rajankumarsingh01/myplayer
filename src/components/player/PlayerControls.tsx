@@ -45,17 +45,18 @@ type ButtonProps = {
   onPress: () => void;
   size?: number;
   disabled?: boolean;
+  main?: boolean;
 };
 
-function IconButton({ icon, onPress, size = 22, disabled }: ButtonProps) {
+function IconButton({ icon, onPress, size = 22, disabled, main }: ButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       hitSlop={6}
-      style={[styles.button, disabled && styles.disabled]}
+      style={[styles.button, main && styles.main, disabled && styles.disabled]}
     >
-      <Ionicons name={icon} size={size} color="#fff" />
+      <Ionicons name={icon} size={size} color={main ? colors.onPrimary : '#fff'} />
     </Pressable>
   );
 }
@@ -117,7 +118,7 @@ export default function PlayerControls(props: Props) {
                 onPress={() => props.onSpeed(value)}
                 style={[styles.pill, value === props.speed && styles.pillActive]}
               >
-                <Text style={styles.text}>{value}x</Text>
+                <Text style={[styles.text, value === props.speed && styles.onPrimary]}>{value}x</Text>
               </Pressable>
             ))}
           </View>
@@ -155,6 +156,7 @@ export default function PlayerControls(props: Props) {
           <IconButton
             icon={props.playing ? 'pause' : 'play'}
             size={34}
+            main
             onPress={props.onPlayPause}
           />
           <IconButton icon="play-forward" onPress={() => props.onSkip(10)} />
@@ -187,6 +189,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   disabled: { opacity: 0.3 },
+  main: { padding: 14, backgroundColor: colors.primary },
+  onPrimary: { color: colors.onPrimary, fontWeight: '700' },
   bottom: { paddingTop: 8, gap: 4, backgroundColor: 'rgba(0,0,0,0.5)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   controls: {

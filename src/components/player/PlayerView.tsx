@@ -31,10 +31,10 @@ const NIGHT_KEY = 'night-mode';
 const LOOP_KEY = 'loop-mode';
 const LOOPS = ['next', 'one', 'all', 'stop'] as const;
 const LOOP_LABELS = {
-  next: 'Agli video',
-  one: 'Yahi repeat',
-  all: 'Folder repeat',
-  stop: 'Khatam par ruko',
+  next: 'Play next',
+  one: 'Repeat one',
+  all: 'Repeat folder',
+  stop: 'Stop at end',
 } as const;
 const SLEEP_MINUTES = [15, 30, 45, 60];
 
@@ -153,7 +153,7 @@ export default function PlayerView({
     changeSleep(null);
     player.pause();
     setVisible(true);
-    showFeedback('Sleep timer: video rok di', true);
+    showFeedback('Sleep timer: video paused', true);
   };
 
   useEffect(() => {
@@ -194,7 +194,7 @@ export default function PlayerView({
 
   useEventListener(player, 'statusChange', ({ status, error }) => {
     if (status === 'error') {
-      onUseVlc(error?.message ?? 'Wajah pata nahi chali', positionRef.current);
+      onUseVlc(error?.message ?? 'Unknown reason', positionRef.current);
     }
   });
 
@@ -294,7 +294,7 @@ export default function PlayerView({
       zoom.reset();
       await viewRef.current?.startPictureInPicture();
     } catch {
-      showFeedback('Is phone par PiP nahi chalta', true);
+      showFeedback('Picture-in-picture isn’t supported on this phone', true);
     }
   };
 
@@ -323,7 +323,7 @@ export default function PlayerView({
   const subtitleOptions = () => {
     const selected = player.subtitleTrack;
     return [
-      { key: 'off', label: 'Band', selected: !selected },
+      { key: 'off', label: 'Off', selected: !selected },
       ...player.availableSubtitleTracks.map((track, index) => ({
         key: trackKey(track),
         label: trackName(track, index),
@@ -340,13 +340,13 @@ export default function PlayerView({
   };
 
   const sleepOptions = [
-    { key: 'off', label: 'Band', selected: !sleep },
+    { key: 'off', label: 'Off', selected: !sleep },
     ...SLEEP_MINUTES.map((minutes) => ({
       key: String(minutes),
       label: `${minutes} minute`,
       selected: !!sleep && sleep !== 'end' && sleep.minutes === minutes,
     })),
-    { key: 'end', label: 'Yeh video khatam hone par', selected: sleep === 'end' },
+    { key: 'end', label: 'When this video ends', selected: sleep === 'end' },
   ];
 
   const selectSleep = (key: string) => {
@@ -418,7 +418,7 @@ export default function PlayerView({
     {
       key: 'watch',
       icon: 'people-outline',
-      label: 'Saath dekho',
+      label: 'Watch together',
       active: watch.role !== 'none',
       onPress: () => setPanel('watch'),
     },
@@ -542,7 +542,7 @@ export default function PlayerView({
             <OptionPanel
               title="Audio track"
               options={audioOptions()}
-              empty="Is video me koi audio track nahi mila"
+              empty="No audio tracks in this video"
               onSelect={selectAudio}
               onClose={() => setPanel(null)}
             />
@@ -601,14 +601,14 @@ export default function PlayerView({
               b={study.b}
               onAdd={(time, note) => {
                 study.add(time, note);
-                showFeedback('Save ho gaya', true);
+                showFeedback('Saved', true);
               }}
               onRemove={study.remove}
               onSeek={seekTo}
               onSetA={() => study.setStart(positionRef.current)}
               onSetB={() => {
                 if (!study.setEnd(positionRef.current)) {
-                  showFeedback('Pehle A lagao, phir aage B', true);
+                  showFeedback('Set point A first, then B later', true);
                 }
               }}
               onClearLoop={study.clearLoop}
@@ -640,7 +640,7 @@ export default function PlayerView({
               }}
             >
               <Text style={styles.text}>
-                {formatDuration(resumeFrom)} se shuru. Shuru se chalane ke liye dabao
+                {formatDuration(resumeFrom)} resumed. Tap to start over
               </Text>
             </Pressable>
           )}

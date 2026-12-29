@@ -23,7 +23,7 @@ export function useSubtitles(videoId: string, position: number) {
         if (active) setCues(loaded);
       })
       .catch(() => {
-        if (active) setError('Saved subtitle padh nahi paaye');
+        if (active) setError('Couldn’t read the saved subtitle');
       });
     return () => {
       active = false;
@@ -44,21 +44,21 @@ export function useSubtitles(videoId: string, position: number) {
 
       const asset = result.assets[0];
       if (!asset.name.toLowerCase().endsWith('.srt')) {
-        setError('Sirf .srt file chuno');
+        setError('Please choose an .srt file');
         return;
       }
 
       const content = await new File(asset.uri).text();
       const parsed = parseSrt(content);
       if (parsed.length === 0) {
-        setError('Is file mein subtitle nahi mile');
+        setError('No subtitles found in this file');
         return;
       }
 
       await storeSubtitle(videoId, content);
       setCues(parsed);
     } catch {
-      setError('File khul nahi paayi');
+      setError('Couldn’t open the file');
     }
   };
 

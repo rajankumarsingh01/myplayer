@@ -47,7 +47,7 @@ export function useAudioLibrary() {
       if (permission.granted) setTracks(await readAll());
       setError(null);
     } catch {
-      setError('Gaane load nahi ho paaye');
+      setError('Couldn’t load songs');
     } finally {
       setLoading(false);
     }

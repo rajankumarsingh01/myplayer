@@ -43,7 +43,7 @@ export function useWatchSync(player: VideoPlayer) {
       const state = JSON.parse(data);
       setStatus(
         Math.abs(state.duration - player.duration) > 2
-          ? 'Lagta hai yeh alag video hai'
+          ? 'This looks like a different video'
           : null,
       );
       if (player.playbackRate !== state.rate) player.playbackRate = state.rate;
@@ -80,7 +80,7 @@ export function useWatchSync(player: VideoPlayer) {
       setPeers(0);
       setRole('host');
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : 'Host shuru nahi hua');
+      setStatus(e instanceof Error ? e.message : 'Couldn’t start hosting');
     } finally {
       setBusy(false);
     }
@@ -100,14 +100,14 @@ export function useWatchSync(player: VideoPlayer) {
         data = null;
       }
       if (data?.v !== 'watch1') {
-        setStatus('Yeh "Saath mein dekho" wala QR nahi hai');
+        setStatus('This isn’t a “Watch together” QR code');
         return;
       }
 
       await Sync.join(String(data.ip), String(data.token), String(data.fp));
       if (activeRef.current) setRole('guest');
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : 'Join nahi ho paaye');
+      setStatus(e instanceof Error ? e.message : 'Couldn’t join');
     } finally {
       setBusy(false);
     }

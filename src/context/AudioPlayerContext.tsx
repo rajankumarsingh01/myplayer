@@ -78,7 +78,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         player.showNowPlayingNotification = true;
         player.play();
       } catch {
-        setError('Yeh gaana nahi chal paaya');
+        setError('Couldn’t play this song');
       }
     },
     [player],
@@ -161,7 +161,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   });
 
   useEventListener(player, 'statusChange', ({ status }) => {
-    if (status === 'error') setError('Yeh gaana nahi chal paaya');
+    if (status === 'error') setError('Couldn’t play this song');
   });
 
   const value = useMemo(

@@ -51,9 +51,9 @@ export default function AudioListScreen() {
   if (!granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.empty}>Gaane dikhane ke liye audio permission chahiye</Text>
+        <Text style={styles.empty}>Allow audio access to show your songs</Text>
         <Pressable style={[styles.chip, styles.chipOn]} onPress={requestAccess}>
-          <Text style={[styles.chipText, styles.onPrimary]}>Permission do</Text>
+          <Text style={[styles.chipText, styles.onPrimary]}>Allow access</Text>
         </Pressable>
       </View>
     );
@@ -65,7 +65,7 @@ export default function AudioListScreen() {
         style={styles.search}
         value={query}
         onChangeText={setQuery}
-        placeholder="Gaana dhoondho"
+        placeholder="Search songs"
         placeholderTextColor={colors.muted}
       />
 
@@ -74,7 +74,7 @@ export default function AudioListScreen() {
           style={[styles.chip, tab === 'all' && styles.chipOn]}
           onPress={() => setTab('all')}
         >
-          <Text style={[styles.chipText, tab === 'all' && styles.onPrimary]}>Sab gaane</Text>
+          <Text style={[styles.chipText, tab === 'all' && styles.onPrimary]}>All songs</Text>
         </Pressable>
         <Pressable
           style={[styles.chip, tab === 'playlists' && styles.chipOn]}
@@ -104,7 +104,7 @@ export default function AudioListScreen() {
           data={shown}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<Text style={styles.empty}>Koi gaana nahi</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>No songs found</Text>}
           renderItem={({ item, index }) => (
             <AudioRow
               item={item}
@@ -140,15 +140,17 @@ const styles = StyleSheet.create({
     margin: 16,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 24,
+    minHeight: 48,
     color: colors.text,
     backgroundColor: colors.card,
   },
   tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 22,
     backgroundColor: colors.card,
   },
   chipOn: { backgroundColor: colors.primary },

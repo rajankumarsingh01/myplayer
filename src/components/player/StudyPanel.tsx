@@ -1,3 +1,4 @@
+import { colors } from '../../theme/colors';
 import { useRef, useState } from 'react';
 import {
   FlatList,
@@ -79,7 +80,7 @@ export default function StudyPanel(props: Props) {
           onChangeText={setNote}
           onFocus={startTyping}
           onSubmitEditing={saveNote}
-          placeholder="Is jagah ka note likho"
+          placeholder="Write a note at this time"
           placeholderTextColor="#8B94A7"
           returnKeyType="done"
         />
@@ -116,7 +117,7 @@ export default function StudyPanel(props: Props) {
         data={props.marks}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.muted}>Abhi koi note nahi</Text>}
+        ListEmptyComponent={<Text style={styles.muted}>No notes yet</Text>}
         renderItem={({ item }) => (
           <Pressable style={styles.mark} onPress={() => props.onSeek(item.time)}>
             <Text style={styles.time}>{formatDuration(item.time)}</Text>
@@ -130,7 +131,7 @@ export default function StudyPanel(props: Props) {
 
       {props.marks.length > 0 && (
         <Pressable style={styles.button} onPress={share}>
-          <Text style={styles.text}>Notes share karo</Text>
+          <Text style={styles.text}>Share notes</Text>
         </Pressable>
       )}
     </View>
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     maxWidth: '85%',
     gap: 10,
     padding: 16,
-    backgroundColor: 'rgba(0,0,0,0.92)',
+    backgroundColor: colors.card,
   },
   row: {
     flexDirection: 'row',
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   text: { color: '#fff', fontSize: 13 },
-  muted: { color: '#8B94A7', fontSize: 13, textAlign: 'center' },
+  muted: { color: colors.muted, fontSize: 13, textAlign: 'center' },
   mark: {
     flexDirection: 'row',
     alignItems: 'center',

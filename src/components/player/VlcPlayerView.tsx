@@ -133,7 +133,7 @@ export default function VlcPlayerView({
   const onStopped = () => {
     setPlaying(false);
     if (!startedRef.current) {
-      fail('File khul nahi payi');
+      fail('Couldn’t open the file');
       return;
     }
     const total = durationRef.current;
@@ -166,13 +166,13 @@ export default function VlcPlayerView({
 
   const subtitleTracks = media?.subtitle ?? [];
   const subtitleOptions = [
-    { key: '-1', label: 'Band', selected: !subtitleTracks.some((t) => t.selected) },
+    { key: '-1', label: 'Off', selected: !subtitleTracks.some((t) => t.selected) },
     ...subtitleTracks.map((track, index) => ({
       key: String(track.id),
       label: track.name || track.language || `Subtitle ${index + 1}`,
       selected: track.selected,
     })),
-    { key: 'file', label: 'File se jodo (.srt)', selected: false },
+    { key: 'file', label: 'Add from file (.srt)', selected: false },
   ];
 
   const controlsShown = visible && !locked && (panel === null || panel === 'speed');
@@ -273,7 +273,7 @@ export default function VlcPlayerView({
         <OptionPanel
           title="Audio track"
           options={audioOptions}
-          empty="Is video me koi audio track nahi mila"
+          empty="No audio tracks in this video"
           onSelect={(key) => {
             setChosen((c) => ({ ...c, audio: Number(key) }));
             setPanel(null);
@@ -288,7 +288,7 @@ export default function VlcPlayerView({
           options={subtitleOptions}
           onSelect={(key) => {
             if (key === 'file') {
-              pickSubtitle().catch(() => setFeedback('Subtitle file nahi khuli'));
+              pickSubtitle().catch(() => setFeedback('Couldn’t open the subtitle file'));
               return;
             }
             setChosen((c) => ({ ...c, subtitle: Number(key) }));
@@ -313,11 +313,11 @@ export default function VlcPlayerView({
 
       {error && (
         <View style={styles.message}>
-          <Text style={styles.messageText}>Yeh video dono engine se nahi chali</Text>
+          <Text style={styles.messageText}>Neither player engine could play this video</Text>
           {reason && <Text style={styles.small}>ExoPlayer: {reason}</Text>}
           <Text style={styles.small}>VLC: {error}</Text>
           <Pressable onPress={onBack} hitSlop={12}>
-            <Text style={styles.link}>Wapas jao</Text>
+            <Text style={styles.link}>Go back</Text>
           </Pressable>
         </View>
       )}
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: colors.card,
   },
   messageText: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center' },
   small: { color: '#bbb', fontSize: 12, textAlign: 'center' },

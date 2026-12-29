@@ -13,7 +13,7 @@ const SLEEP = [
   { label: '15 min', value: 15 },
   { label: '30 min', value: 30 },
   { label: '60 min', value: 60 },
-  { label: 'Gaana khatam', value: 'end' },
+  { label: 'End of song', value: 'end' },
 ] as const;
 
 export default function NowPlayingScreen() {
@@ -30,7 +30,7 @@ export default function NowPlayingScreen() {
   if (!track) {
     return (
       <View style={styles.screen}>
-        <Text style={styles.meta}>Koi gaana nahi chal raha</Text>
+        <Text style={styles.meta}>Nothing is playing</Text>
       </View>
     );
   }
@@ -44,7 +44,7 @@ export default function NowPlayingScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.art}>
-        <Ionicons name="musical-notes" size={96} color={colors.primary} />
+        <Ionicons name="musical-notes" size={120} color={colors.primary} />
       </View>
 
       <Text style={styles.title} numberOfLines={2}>
@@ -81,7 +81,7 @@ export default function NowPlayingScreen() {
             size={26}
             color={audio.repeat === 'off' ? colors.muted : colors.primary}
           />
-          <Text style={styles.small}>{audio.repeat}</Text>
+          <Text style={styles.small}>{{ off: 'Off', all: 'All', one: 'One' }[audio.repeat]}</Text>
         </Pressable>
         <Pressable onPress={audio.prev} hitSlop={12}>
           <Ionicons name="play-skip-back" size={32} color={colors.text} />
@@ -113,8 +113,8 @@ export default function NowPlayingScreen() {
 
       <Text style={styles.meta}>
         Sleep timer
-        {left ? `: ${left} min baaki` : ''}
-        {audio.sleepAtEnd ? ': gaana khatam hone par' : ''}
+        {left ? `: ${left} min left` : ''}
+        {audio.sleepAtEnd ? ': at end of song' : ''}
       </Text>
       <View style={styles.sleep}>
         {SLEEP.map((option) => (
@@ -141,17 +141,18 @@ const styles = StyleSheet.create({
   },
   art: {
     alignSelf: 'center',
-    width: 200,
-    height: 200,
+    width: '100%',
+    maxWidth: 300,
+    aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 24,
+    borderRadius: 32,
     backgroundColor: colors.card,
   },
   title: {
     color: colors.text,
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 24,
+    fontWeight: '700',
     textAlign: 'center',
   },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -161,9 +162,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   play: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,

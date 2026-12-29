@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.92)',
+    backgroundColor: colors.card,
   },
   header: {
     flexDirection: 'row',

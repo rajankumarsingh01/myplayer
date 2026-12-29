@@ -52,7 +52,7 @@ export default function RootNavigator() {
           component={PlayerScreen}
           options={{ headerShown: false, statusBarHidden: true, navigationBarHidden: true }}
         />
-        <Stack.Screen name="NowPlaying" component={NowPlayingScreen} options={{ title: 'Ab chal raha hai' }} />
+        <Stack.Screen name="NowPlaying" component={NowPlayingScreen} options={{ title: 'Now playing' }} />
         <Stack.Screen name="Transfer" component={TransferScreen} options={{ title: 'Transfer' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
         <Stack.Screen name="Private" component={PrivateScreen} options={{ title: 'Private folder' }} />
