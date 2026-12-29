@@ -111,8 +111,8 @@ class SyncModule : Module() {
 
   private fun host(id: Int, promise: Promise) {
     try {
-      val ip = privateAddresses().firstOrNull() ?: throw IOException("Pehle Wi-Fi se connect karo")
-      if (id != session) throw IOException("Band kar diya")
+      val ip = privateAddresses().firstOrNull() ?: throw IOException("Connect to Wi-Fi first")
+      if (id != session) throw IOException("Stopped")
       val (socket, fp) = Tls.createServer(SYNC_PORT)
       server = socket
 
@@ -139,7 +139,7 @@ class SyncModule : Module() {
       }
       promise.resolve(mapOf("qr" to qrImage(payload)))
     } catch (e: Exception) {
-      promise.reject("ERR_HOST", e.message ?: "Host shuru nahi hua", e)
+      promise.reject("ERR_HOST", e.message ?: "Could not start hosting", e)
     }
   }
 
@@ -153,7 +153,7 @@ class SyncModule : Module() {
       if (input.readUTF() != SYNC_MAGIC) return
       if (!MessageDigest.isEqual(input.readUTF().toByteArray(), token.toByteArray())) return
       if (peers.size >= MAX_PEERS) {
-        output.writeUTF("Jagah full hai")
+        output.writeUTF("The room is full")
         return
       }
       output.writeUTF("OK")
@@ -185,11 +185,11 @@ class SyncModule : Module() {
     var joined = false
     try {
       if (!PRIVATE_IPV4.matches(ip) || !InetAddress.getByName(ip).isSiteLocalAddress) {
-        throw IOException("Yeh local network ka address nahi hai")
+        throw IOException("This is not a local network address")
       }
       val connection = Tls.connect(fp, ip, SYNC_PORT, null) {
         guest = it
-        if (id != session) throw IOException("Band kar diya")
+        if (id != session) throw IOException("Stopped")
       }
 
       connection.use { socket ->
@@ -212,9 +212,9 @@ class SyncModule : Module() {
       }
     } catch (e: Exception) {
       if (!joined) {
-        promise.reject("ERR_JOIN", e.message ?: "Join nahi ho paaye", e)
+        promise.reject("ERR_JOIN", e.message ?: "Could not join", e)
       } else if (id == session) {
-        sendEvent("onClosed", mapOf("message" to "Host se connection toot gaya"))
+        sendEvent("onClosed", mapOf("message" to "Lost connection to the host"))
       }
     }
   }

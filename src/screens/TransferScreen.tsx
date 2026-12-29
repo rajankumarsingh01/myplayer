@@ -101,7 +101,7 @@ export default function TransferScreen() {
 
     if (event.phase === 'check' && event.done === event.total) {
       setMessage(
-        'Connect ho rahe hain. Popup aaye to Connect dabao, phir receiver Accept kare',
+        'Connecting. Tap Connect on the popup, then accept on the receiver',
       );
     }
     if (event.phase === 'send') setMessage(null);
@@ -110,7 +110,7 @@ export default function TransferScreen() {
   useEventListener(Transfer, 'onReceived', (result) => {
     reset();
     setMessage(
-      `Mili: ${result.received}, pehle se thi: ${result.skipped}, ` +
+      `Received: ${result.received}, already there: ${result.skipped}, ` +
         `kharab: ${result.failed} (Download/MyPlayer)`,
     );
   });
@@ -145,7 +145,7 @@ export default function TransferScreen() {
     setStarting(true);
     try {
       if (direct && !(await askNearbyPermission())) {
-        setMessage('Direct mode ke liye permission chahiye');
+        setMessage('Direct mode needs permission');
         return;
       }
       if (attempt !== attemptRef.current) return;
@@ -153,7 +153,7 @@ export default function TransferScreen() {
       if (attempt === attemptRef.current) setSession(started);
     } catch (e) {
       if (attempt === attemptRef.current) {
-        setMessage(e instanceof Error ? e.message : 'Receive shuru nahi hua');
+        setMessage(e instanceof Error ? e.message : 'Could not start receiving');
       }
     } finally {
       if (attempt === attemptRef.current) setStarting(false);
@@ -178,7 +178,7 @@ export default function TransferScreen() {
 
   const scanAndSend = async () => {
     if (files.length === 0) {
-      setMessage('Pehle files chuno');
+      setMessage('Choose files first');
       return;
     }
     setMessage(null);
@@ -188,7 +188,7 @@ export default function TransferScreen() {
 
       const pairing = parsePairing(text);
       if (!pairing) {
-        setMessage('Yeh MyPlayer ka QR nahi hai');
+        setMessage('This is not a MyPlayer QR code');
         return;
       }
 
@@ -199,11 +199,11 @@ export default function TransferScreen() {
         pairing,
       );
       setMessage(
-        `Bheji: ${result.sent}, pehle se thi: ${result.skipped}, ` +
+        `Sent: ${result.sent}, already there: ${result.skipped}, ` +
           `fail: ${result.failed}`,
       );
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Bhej nahi paaye');
+      setMessage(e instanceof Error ? e.message : 'Could not send');
     } finally {
       setSending(false);
       reset();
@@ -217,49 +217,47 @@ export default function TransferScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Pressable
-        style={styles.button}
-        disabled={sending}
-        onPress={() => navigation.navigate('Laptop')}
-      >
-        <Text style={[styles.text, styles.onPrimary]}>Laptop se jodo</Text>
-      </Pressable>
-
-      <View style={styles.tabs}>
-        {(['send', 'receive'] as const).map((item) => (
-          <Pressable
-            key={item}
-            disabled={sending}
-            style={[styles.tab, mode === item && styles.tabOn]}
-            onPress={() => {
-              stopReceiving();
-              setMessage(null);
-              setMode(item);
-            }}
-          >
-            <Text style={[styles.text, mode === item && styles.onPrimary]}>
-              {item === 'send' ? 'Bhejo' : 'Receive karo'}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {(
+        [
+          ['send', 'Send to a phone', 'Choose files, then scan the QR code'],
+          ['receive', 'Receive from a phone', 'Show your QR code to the sender'],
+          ['laptop', 'Connect to a laptop', 'Use any browser. No software needed'],
+        ] as const
+      ).map(([item, title, hint]) => (
+        <Pressable
+          key={item}
+          disabled={sending}
+          style={[styles.choice, mode === item && styles.choiceOn]}
+          onPress={() => {
+            if (item === 'laptop') {
+              navigation.navigate('Laptop');
+              return;
+            }
+            stopReceiving();
+            setMessage(null);
+            setMode(item);
+          }}>
+          <Text style={[styles.title, mode === item && styles.onPrimary]}>{title}</Text>
+          <Text style={[styles.hint, mode === item && styles.onPrimary]}>{hint}</Text>
+        </Pressable>
+      ))}
 
       {mode === 'receive' &&
         (session ? (
           <View style={styles.card}>
             <Image source={{ uri: session.qr }} style={styles.qr} />
             <Text style={styles.muted}>
-              Sender se yeh QR scan karwao. IP: {session.ip}
+              Ask the sender to scan this QR code. IP: {session.ip}
             </Text>
             <Pressable style={styles.button} onPress={stopReceiving}>
-              <Text style={[styles.text, styles.onPrimary]}>Band karo</Text>
+              <Text style={[styles.text, styles.onPrimary]}>Stop</Text>
             </Pressable>
           </View>
         ) : starting ? (
           <View style={styles.card}>
-            <Text style={styles.muted}>Taiyaar ho raha hai...</Text>
+            <Text style={styles.muted}>Getting ready...</Text>
             <Pressable style={styles.outline} onPress={stopReceiving}>
-              <Text style={styles.text}>Roko</Text>
+              <Text style={styles.text}>Stop</Text>
             </Pressable>
           </View>
         ) : (
@@ -268,13 +266,13 @@ export default function TransferScreen() {
               style={styles.button}
               onPress={() => startReceiving(false)}
             >
-              <Text style={[styles.text, styles.onPrimary]}>Same Wi-Fi par</Text>
+              <Text style={[styles.text, styles.onPrimary]}>On the same Wi-Fi</Text>
             </Pressable>
             <Pressable
               style={styles.outline}
               onPress={() => startReceiving(true)}
             >
-              <Text style={styles.text}>Bina router (Direct)</Text>
+              <Text style={styles.text}>Without a router (Direct)</Text>
             </Pressable>
           </View>
         ))}
@@ -282,7 +280,7 @@ export default function TransferScreen() {
       {request && (
         <View style={styles.card}>
           <Text style={styles.text}>
-            {request.from} {request.count} file bhejna chahta hai
+            {request.from} {request.count} file(s) waiting to be sent to you
           </Text>
           {request.names.map((name, i) => (
             <Text key={i} style={styles.muted} numberOfLines={1}>
@@ -291,7 +289,7 @@ export default function TransferScreen() {
           ))}
           {request.count > request.names.length && (
             <Text style={styles.muted}>
-              aur {request.count - request.names.length} files
+              and {request.count - request.names.length} more files
             </Text>
           )}
           <Text style={styles.text}>{mb(request.size)} MB</Text>
@@ -313,10 +311,10 @@ export default function TransferScreen() {
           >
             <Text style={styles.text} numberOfLines={1}>
               {files.length === 0
-                ? 'Files chuno'
+                ? 'Choose files'
                 : files.length === 1
                   ? files[0].name
-                  : `${files.length} files chuni`}
+                  : `${files.length} files selected`}
             </Text>
           </Pressable>
           <Pressable
@@ -324,7 +322,7 @@ export default function TransferScreen() {
             onPress={sending ? () => Transfer.cancelSend() : scanAndSend}
           >
             <Text style={[styles.text, styles.onPrimary]}>
-              {sending ? 'Roko' : 'QR scan karke bhejo'}
+              {sending ? 'Stop' : 'Scan QR and send'}
             </Text>
           </Pressable>
         </View>
@@ -347,6 +345,9 @@ export default function TransferScreen() {
       )}
 
       {message && <Text style={styles.muted}>{message}</Text>}
+      <Text style={styles.muted}>
+        Both devices must be on the same Wi-Fi or hotspot. Use a network you trust.
+      </Text>
     </ScrollView>
   );
 }
@@ -354,15 +355,10 @@ export default function TransferScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { gap: 16, padding: 16 },
-  tabs: { flexDirection: 'row', gap: 8 },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: colors.card,
-  },
-  tabOn: { backgroundColor: colors.primary },
+  choice: { padding: 22, gap: 4, borderRadius: 22, backgroundColor: colors.card },
+  choiceOn: { backgroundColor: colors.primary },
+  title: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  hint: { color: colors.text, fontSize: 14 },
   card: {
     gap: 12,
     padding: 16,
@@ -374,14 +370,14 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 24,
     backgroundColor: colors.primary,
   },
   outline: {
     alignItems: 'center',
     paddingVertical: 14,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.border,
   },

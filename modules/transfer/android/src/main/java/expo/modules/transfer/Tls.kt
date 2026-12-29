@@ -96,7 +96,7 @@ object Tls {
         val certificate = chain.firstOrNull() ?: throw CertificateException("No certificate")
         val actual = fingerprint(certificate.encoded)
         if (!MessageDigest.isEqual(actual.toByteArray(), expected.toByteArray())) {
-          throw CertificateException("Receiver ki pehchaan match nahi hui")
+          throw CertificateException("Receiver identity did not match")
         }
       }
 
@@ -122,6 +122,6 @@ object Tls {
         Thread.sleep(1000)
       }
     }
-    throw last ?: IOException("Connect nahi ho paaye")
+    throw last ?: IOException("Could not connect")
   }
 }

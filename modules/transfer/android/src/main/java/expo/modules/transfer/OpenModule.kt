@@ -57,7 +57,7 @@ class OpenModule : Module() {
       clipData = ClipData.newRawUri("", uri)
       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    activity.startActivity(Intent.createChooser(send, "Share karo"))
+    activity.startActivity(Intent.createChooser(send, "Share"))
     return true
   }
 

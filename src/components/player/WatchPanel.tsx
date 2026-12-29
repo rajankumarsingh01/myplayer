@@ -48,7 +48,7 @@ export default function WatchPanel(props: Props) {
         {props.role === 'host' && props.qr && (
           <>
             <Image source={{ uri: props.qr }} style={styles.qr} />
-            <Text style={styles.text}>{props.peers} phone jude hain</Text>
+            <Text style={styles.text}>Phones connected: {props.peers}</Text>
           </>
         )}
 

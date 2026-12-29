@@ -64,10 +64,10 @@ class ReceivedFiles(private val context: Context) {
       put(MediaStore.Downloads.IS_PENDING, 1)
     }
     val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-      ?: throw IOException("File ban nahi paayi")
+      ?: throw IOException("Could not create the file")
 
     try {
-      val output = resolver.openOutputStream(uri) ?: throw IOException("File khul nahi paayi")
+      val output = resolver.openOutputStream(uri) ?: throw IOException("Could not open the file")
       output.use { target -> part.inputStream().use { it.copyTo(target) } }
       val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
       resolver.update(uri, done, null, null)

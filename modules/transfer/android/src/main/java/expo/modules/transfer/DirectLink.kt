@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 data class DirectNetwork(val ssid: String, val pass: String, val ip: String)
 
 private const val HELP =
-  "Direct network nahi bana. Wi-Fi on karo, phone ka hotspot band karo (Android 12 tak Location bhi on)"
+  "Could not create the direct network. Turn on Wi-Fi and turn off hotspot (Android 12 and older: also turn on Location)"
 
 internal fun privateAddresses(): List<String> =
   NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
@@ -76,7 +76,7 @@ class DirectHost(private val context: Context) {
   fun stop() {
     stopped = true
     handler.post {
-      fail("Band kar diya")
+      fail("Stopped")
       reservation?.close()
       reservation = null
       val currentManager = manager
@@ -217,7 +217,7 @@ class DirectClient(context: Context) {
 
   fun join(ssid: String, pass: String): Network {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-      throw IOException("Direct mode ke liye Android 10 ya upar chahiye")
+      throw IOException("Direct mode needs Android 10 or newer")
     }
     leave()
 
@@ -249,7 +249,7 @@ class DirectClient(context: Context) {
     connectivity.requestNetwork(request, networkCallback, 60_000)
 
     done.await(65, TimeUnit.SECONDS)
-    return found ?: throw IOException("Receiver ke network se connect nahi ho paaye")
+    return found ?: throw IOException("Could not connect to the receiver network")
   }
 
   fun cancel() {

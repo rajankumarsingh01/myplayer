@@ -144,7 +144,7 @@ class ToolsModule : Module() {
       publish(temp, File(name).name, if (kind == "audio") "audio/mp4" else "video/mp4", kind)
       null
     } catch (e: Exception) {
-      "Nahi ban paaya. Ho sakta hai is video ka format support na ho ya jagah kam ho."
+      "Could not create it. The format may be unsupported or storage is low."
     } finally {
       temp.delete()
     }

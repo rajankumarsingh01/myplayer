@@ -95,7 +95,7 @@ class TransferModule : Module() {
         .addOnSuccessListener { promise.resolve(it.rawValue) }
         .addOnCanceledListener { promise.resolve(null) }
         .addOnFailureListener {
-          promise.reject("ERR_SCAN", "Scanner nahi khula. Internet on karke dobara try karo", it)
+          promise.reject("ERR_SCAN", "Scanner did not open. Turn on internet and try again", it)
         }
       Unit
     }
@@ -107,9 +107,9 @@ class TransferModule : Module() {
           promise.resolve(sendFiles(uris.map { Uri.parse(it) }, pairing))
         } catch (e: Exception) {
           val message = if (cancelled) {
-            "Roka gaya. Dobara bhejoge to wahi se shuru hoga"
+            "Stopped. Send again to resume"
           } else {
-            e.message ?: "Bhej nahi paaye"
+            e.message ?: "Could not send"
           }
           promise.reject("ERR_SEND", message, e)
         }
@@ -142,7 +142,7 @@ class TransferModule : Module() {
     if (!direct) {
       val ip = privateAddresses().firstOrNull()
       if (ip == null) {
-        promise.reject("ERR_RECEIVE", "Pehle Wi-Fi se connect karo", null)
+        promise.reject("ERR_RECEIVE", "Connect to Wi-Fi first", null)
       } else {
         openServer(ip, null, id, promise)
       }
@@ -150,7 +150,7 @@ class TransferModule : Module() {
     }
 
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-      promise.reject("ERR_DIRECT", "Direct mode ke liye Android 10 ya upar chahiye", null)
+      promise.reject("ERR_DIRECT", "Direct mode needs Android 10 or newer", null)
       return
     }
     val link = DirectHost(context)
@@ -164,7 +164,7 @@ class TransferModule : Module() {
   private fun openServer(ip: String, network: DirectNetwork?, id: Int, promise: Promise) {
     thread {
       try {
-        if (id != session) throw IOException("Band kar diya")
+        if (id != session) throw IOException("Stopped")
         val (socket, fp) = Tls.createServer(PORT)
         server = socket
 
@@ -184,7 +184,7 @@ class TransferModule : Module() {
         thread { acceptLoop(socket, token) }
         promise.resolve(mapOf("ip" to ip, "qr" to qrDataUri(payload.toString())))
       } catch (e: Exception) {
-        promise.reject("ERR_RECEIVE", e.message ?: "Receive shuru nahi hua", e)
+        promise.reject("ERR_RECEIVE", e.message ?: "Could not start receiving", e)
       }
     }
   }
@@ -224,7 +224,7 @@ class TransferModule : Module() {
         }
       } catch (e: Exception) {
         if (!socket.isClosed) {
-          sendError("Transfer ruk gaya. Dobara bhejne par wahi se shuru hoga (${e.message})")
+          sendError("Transfer interrupted. Send again to resume (${e.message})")
         }
       }
     }
@@ -249,8 +249,8 @@ class TransferModule : Module() {
     val total = files.sumOf { it.size }
     val remaining = files.sumOf { maxOf(0L, it.size - store.partial(it.hash).length()) }
     if (remaining + files.maxOf { it.size } > store.freeBytes()) {
-      output.writeUTF("Receiver mein jagah kam hai")
-      sendError("Phone mein jagah kam hai")
+      output.writeUTF("Not enough space on the receiver")
+      sendError("Not enough space on the phone")
       return
     }
 
@@ -269,8 +269,8 @@ class TransferModule : Module() {
     decision = null
 
     if (answer != true) {
-      output.writeUTF("Receiver ne accept nahi kiya")
-      if (answer == null) sendError("Request ka time khatam ho gaya")
+      output.writeUTF("The receiver did not accept")
+      if (answer == null) sendError("The request timed out")
       return
     }
     output.writeUTF("OK")
@@ -342,23 +342,23 @@ class TransferModule : Module() {
         if (!cursor.isNull(1)) size = cursor.getLong(1)
       }
     }
-    if (size < 0) throw IOException("$name ka size pata nahi chala")
+    if (size < 0) throw IOException("Could not read the size of $name")
     return Source(uri, name, size)
   }
 
   private fun open(uri: Uri): InputStream =
-    context.contentResolver.openInputStream(uri) ?: throw IOException("File khul nahi paayi")
+    context.contentResolver.openInputStream(uri) ?: throw IOException("Could not open the file")
 
   private fun sendFiles(uris: List<Uri>, pairing: Map<String, String>): Map<String, Int> {
-    val ip = pairing["ip"] ?: throw IOException("QR adhoora hai")
-    val token = pairing["token"] ?: throw IOException("QR adhoora hai")
-    val fp = pairing["fp"] ?: throw IOException("QR adhoora hai")
+    val ip = pairing["ip"] ?: throw IOException("The QR code is incomplete")
+    val token = pairing["token"] ?: throw IOException("The QR code is incomplete")
+    val fp = pairing["fp"] ?: throw IOException("The QR code is incomplete")
 
     // QR se internet wale kisi address par file na jaaye
     if (!IPV4.matches(ip) || !InetAddress.getByName(ip).isSiteLocalAddress) {
-      throw IOException("Yeh local network ka address nahi hai")
+      throw IOException("This is not a local network address")
     }
-    if (uris.size !in 1..MAX_FILES) throw IOException("Ek baar mein $MAX_FILES files tak")
+    if (uris.size !in 1..MAX_FILES) throw IOException("Up to $MAX_FILES files at a time")
 
     val files = uris.map { describe(it) }
     val total = files.sumOf { it.size }
@@ -369,7 +369,7 @@ class TransferModule : Module() {
       check.file(index, file.name)
       val digest = sha256()
       val read = open(file.uri).use { feed(it, digest, check) }
-      if (read != file.size) throw IOException("${file.name} badal gayi hai")
+      if (read != file.size) throw IOException("${file.name} has changed")
       digest.hex()
     }
 
@@ -380,13 +380,13 @@ class TransferModule : Module() {
     client = link
 
     try {
-      if (cancelled) throw IOException("Roka gaya")
+      if (cancelled) throw IOException("Stopped")
       val ssid = pairing["ssid"]
       val network = if (ssid != null) link.join(ssid, pairing["pass"].orEmpty()) else null
 
       val connection = Tls.connect(fp, ip, PORT, network) {
         outgoing = it
-        if (cancelled) throw IOException("Roka gaya")
+        if (cancelled) throw IOException("Stopped")
       }
 
       connection.use { socket ->
@@ -422,7 +422,7 @@ class TransferModule : Module() {
             skipped++
             continue
           }
-          if (offset > file.size) throw IOException("Receiver ka jawab galat hai")
+          if (offset > file.size) throw IOException("Invalid reply from the receiver")
           batch.add(offset, false)
 
           open(file.uri).use {
@@ -448,7 +448,7 @@ class TransferModule : Module() {
     val buffer = ByteArray(BUFFER)
     var count = 0L
     while (true) {
-      if (batch != null && cancelled) throw IOException("Roka gaya")
+      if (batch != null && cancelled) throw IOException("Stopped")
       val read = input.read(buffer)
       if (read == -1) break
       digest.update(buffer, 0, read)
@@ -463,7 +463,7 @@ class TransferModule : Module() {
     var left = bytes
     while (left > 0) {
       val read = input.read(buffer, 0, minOf(BUFFER.toLong(), left).toInt())
-      if (read == -1) throw IOException("File badal gayi hai")
+      if (read == -1) throw IOException("The file has changed")
       left -= read
     }
   }
@@ -478,9 +478,9 @@ class TransferModule : Module() {
     val buffer = ByteArray(BUFFER)
     var left = length
     while (left > 0) {
-      if (batch.phase == "send" && cancelled) throw IOException("Roka gaya")
+      if (batch.phase == "send" && cancelled) throw IOException("Stopped")
       val read = input.read(buffer, 0, minOf(BUFFER.toLong(), left).toInt())
-      if (read == -1) throw IOException("Connection beech mein toot gaya")
+      if (read == -1) throw IOException("Connection lost")
       output.write(buffer, 0, read)
       digest?.update(buffer, 0, read)
       left -= read
