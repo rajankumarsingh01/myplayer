@@ -23,11 +23,11 @@ function Actions(props: { onPlay: () => void; onDelete?: () => void }) {
   return (
     <View style={styles.actions}>
       <Pressable style={[styles.button, styles.primary]} onPress={props.onPlay}>
-        <Text style={[styles.text, styles.onPrimary]}>Sab chalao</Text>
+        <Text style={[styles.text, styles.onPrimary]}>Play all</Text>
       </Pressable>
       {props.onDelete && (
         <Pressable style={styles.button} onPress={props.onDelete}>
-          <Text style={styles.text}>Playlist delete karo</Text>
+          <Text style={styles.text}>Delete playlist</Text>
         </Pressable>
       )}
     </View>
@@ -45,8 +45,8 @@ export default function PlaylistScreen({ route, navigation }: Props) {
   const [target, setTarget] = useState<MediaTarget | null>(null);
 
   const confirmDelete = () =>
-    Alert.alert('Playlist delete karein?', 'Files delete nahi hongi.', [
-      { text: 'Nahi', style: 'cancel' },
+    Alert.alert('Delete playlist?', 'Your files will not be deleted.', [
+      { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
@@ -58,7 +58,7 @@ export default function PlaylistScreen({ route, navigation }: Props) {
     ]);
 
   const onDelete = playlistId === 'favorites' ? undefined : confirmDelete;
-  const emptyText = 'Khali hai. Kisi file par ⋮ dabakar yahan daalo.';
+  const emptyText = 'This playlist is empty. Tap ⋮ on a file to add it here.';
 
   if (kind === 'video') {
     const list = pick(getItems(playlistId), videos);
@@ -126,8 +126,9 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10, padding: 16 },
   button: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 22,
     backgroundColor: colors.card,
   },
   primary: { backgroundColor: colors.primary },

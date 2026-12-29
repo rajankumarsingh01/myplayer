@@ -31,10 +31,11 @@ export default function AboutScreen() {
         <Text style={styles.title}>MyPlayer</Text>
         <Text style={styles.muted}>Version {APP_VERSION}</Text>
         <Text style={styles.muted}>No ads. No account.</Text>
+        <Text style={styles.muted}>Made by Rajan Kumar Singh</Text>
       </View>
 
       <LinkRow icon="shield-checkmark-outline" label="Privacy Policy" url={PRIVACY_URL} />
-      <LinkRow icon="mail-outline" label="Feedback bhejo" url={`mailto:${CONTACT_EMAIL}`} />
+      <LinkRow icon="mail-outline" label="Send feedback" url={`mailto:${CONTACT_EMAIL}`} />
 
       <View style={styles.box}>
         <Text style={styles.boxTitle}>Open source</Text>
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, color: colors.text, fontSize: 16 },
   box: {
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,

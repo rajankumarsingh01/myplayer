@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,15 +26,15 @@ function Row({ icon, title, text, onPress }: RowProps) {
 
 export default function MeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  useIsFocused(); // tab par aate hi ginti update ho
+  useIsFocused(); // refresh the count when the tab opens
   const [, setVersion] = useState(0);
   const count = getHistory().length;
 
   const confirmClear = () =>
-    Alert.alert('History saaf karein?', 'Videos delete nahi hongi.', [
-      { text: 'Nahi', style: 'cancel' },
+    Alert.alert('Clear history?', 'Your videos will not be deleted.', [
+      { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Saaf karo',
+        text: 'Clear',
         style: 'destructive',
         onPress: () => {
           clearHistory();
@@ -45,16 +45,25 @@ export default function MeScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <View style={styles.owner}>
+        <View style={styles.avatar}>
+          <Text style={styles.initials}>RK</Text>
+        </View>
+        <View style={styles.title}>
+          <Text style={styles.name}>Rajan Kumar Singh</Text>
+          <Text style={styles.text}>Made MyPlayer</Text>
+        </View>
+      </View>
       <Row
         icon="lock-closed-outline"
         title="Private folder"
-        text="Screen lock se"
+        text="Screen lock"
         onPress={() => navigation.navigate('Private')}
       />
       <Row
         icon="time-outline"
-        title="History saaf karo"
-        text={`${count} video`}
+        title="Clear history"
+        text={`${count} ${count === 1 ? 'video' : 'videos'}`}
         onPress={confirmClear}
       />
       <Row
@@ -70,6 +79,26 @@ export default function MeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 12 },
+  owner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 18,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.card,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  initials: { color: colors.onPrimary, fontSize: 18, fontWeight: '700' },
+  name: { color: colors.text, fontSize: 18, fontWeight: '700' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

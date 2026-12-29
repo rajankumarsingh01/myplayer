@@ -56,7 +56,7 @@ export default function RootNavigator() {
         <Stack.Screen name="Transfer" component={TransferScreen} options={{ title: 'Transfer' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
         <Stack.Screen name="Private" component={PrivateScreen} options={{ title: 'Private folder' }} />
-        <Stack.Screen name="Laptop" component={LaptopScreen} options={{ title: 'Laptop se jodo' }} />
+        <Stack.Screen name="Laptop" component={LaptopScreen} options={{ title: 'Connect laptop' }} />
         <Stack.Screen
           name="Playlist"
           component={PlaylistScreen}
