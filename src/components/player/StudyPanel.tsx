@@ -1,14 +1,7 @@
 import { colors } from '../../theme/colors';
 import { useRef, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  Share,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { Ionicons } from '@expo/vector-icons';
 import { formatDuration } from '../../utils/format';
 import type { Mark } from '../../utils/studyStore';

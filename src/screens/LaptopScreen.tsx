@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useEventListener } from 'expo';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as DocumentPicker from 'expo-document-picker';

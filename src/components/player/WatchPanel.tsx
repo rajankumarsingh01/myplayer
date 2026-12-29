@@ -1,5 +1,6 @@
 import { colors } from '../../theme/colors';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../Text';
 import { Ionicons } from '@expo/vector-icons';
 import type { WatchRole } from '../../hooks/useWatchSync';
 

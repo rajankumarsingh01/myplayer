@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../Text';
 import * as DocumentPicker from 'expo-document-picker';
 import {
   LibVlcPlayerView,

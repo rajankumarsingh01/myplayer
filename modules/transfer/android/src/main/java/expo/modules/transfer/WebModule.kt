@@ -206,6 +206,16 @@ class WebModule : Module() {
     val ours = request.headers["x-myplayer"] == "1"
 
     when {
+      request.method == "GET" && (request.path == "/outfit400.ttf" || request.path == "/outfit700.ttf") -> {
+        val font = context.assets.open(request.path.drop(1)).use { it.readBytes() }
+        output.write(
+          ("HTTP/1.1 200 OK\r\nContent-Type: font/ttf\r\nContent-Length: ${font.size}\r\n" +
+            "Cache-Control: max-age=86400\r\nConnection: close\r\n\r\n").toByteArray()
+        )
+        output.write(font)
+        output.flush()
+      }
+
       request.method == "GET" && request.path == "/" ->
         reply(output, "200 OK", WEB_PAGE, "text/html; charset=utf-8")
 
@@ -532,7 +542,7 @@ class WebModule : Module() {
       "Cache-Control: no-store",
       "X-Content-Type-Options: nosniff",
       "X-Frame-Options: DENY",
-      "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'"
+      "Content-Security-Policy: default-src 'none'; font-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'"
     ) + extra
     output.write((head.joinToString("\r\n") + "\r\n\r\n").toByteArray())
     output.write(content)

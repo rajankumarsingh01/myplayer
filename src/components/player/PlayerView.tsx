@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../Text';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView, type AudioTrack, type SubtitleTrack } from 'expo-video';
 import Storage from 'expo-sqlite/kv-store';

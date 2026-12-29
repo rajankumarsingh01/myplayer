@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import Slider from '@react-native-community/slider';
 import { Ionicons } from '@expo/vector-icons';
 import type { VideoPlayer } from 'expo-video';

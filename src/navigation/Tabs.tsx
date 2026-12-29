@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import TransferScreen from '../screens/TransferScreen';
 import {
   BottomTabBar,
   createBottomTabNavigator,
@@ -34,9 +36,9 @@ function TabBar(props: BottomTabBarProps) {
   );
 }
 
-// Transfer poori screen par khulta hai, taaki bahar aate hi server band ho
-function Empty() {
-  return null;
+// Leaving the tab unmounts the screen, which stops any server or transfer
+function TransferTab() {
+  return useIsFocused() ? <TransferScreen /> : <View style={{ flex: 1 }} />;
 }
 
 export default function Tabs() {
@@ -45,6 +47,10 @@ export default function Tabs() {
       screenOptions={{
         tabBarStyle: { backgroundColor: colors.card, borderTopWidth: 0 },
         tabBarInactiveTintColor: colors.muted,
+        headerStyle: { backgroundColor: colors.background, elevation: 0 },
+        headerShadowVisible: false,
+        headerTitleAlign: 'left',
+        headerTitleStyle: { fontSize: 30, fontFamily: 'Outfit_700Bold' },
       }}
       tabBar={(props) => <TabBar {...props} />}>
       <Tab.Screen
@@ -59,14 +65,8 @@ export default function Tabs() {
       />
       <Tab.Screen
         name="TransferTab"
-        component={Empty}
+        component={TransferTab}
         options={{ title: 'Transfer', tabBarIcon: icon('swap-horizontal-outline') }}
-        listeners={({ navigation }) => ({
-          tabPress: (event) => {
-            event.preventDefault();
-            navigation.navigate('Transfer' as never);
-          },
-        })}
       />
       <Tab.Screen
         name="Me"

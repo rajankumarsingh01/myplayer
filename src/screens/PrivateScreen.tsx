@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import Tools, { type PrivateFile } from '../../modules/transfer/tools';

@@ -8,29 +8,40 @@ internal val WEB_PAGE = """
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyPlayer</title>
 <style>
-  * { box-sizing: border-box; }
+  @font-face { font-family: Outfit; src: url(/outfit400.ttf); font-weight: 400; }
+  @font-face { font-family: Outfit; src: url(/outfit700.ttf); font-weight: 700; }
+  * { box-sizing: border-box; font-family: Outfit, "Segoe UI", sans-serif; }
   [hidden] { display: none !important; }
-  body { font-family: Outfit, "Segoe UI", system-ui, sans-serif; background: #0E2A30; color: #F3F8F7; margin: 0; }
-  main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
-  h1 { margin: 0; font-size: 32px; } h2 { margin: 0 0 16px; font-size: 20px; }
-  .muted, header p { color: #A5C4C4; }
-  .card { background: #17404A; border: 1px solid #2A5660; border-radius: 22px; padding: 24px; min-width: 0; }
-  #login { max-width: 420px; margin: 40px auto; text-align: center; }
-  #send { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 24px; }
-  input#pin { width: 100%; font-size: 28px; letter-spacing: 10px; text-align: center; padding: 12px; border-radius: 16px; border: 1px solid #2A5660; background: #0E2A30; color: #F3F8F7; margin-bottom: 14px; }
-  button, .pick, a.get { display: inline-block; min-height: 44px; padding: 12px 28px; border: 0; border-radius: 24px; background: #FFB42E; color: #0E2A30; font: 700 16px inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
-  #drop { border: 2px dashed #FFB42E; border-radius: 18px; padding: 36px 16px; text-align: center; }
-  ul { list-style: none; padding: 0; margin: 12px 0 0; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #2A5660; }
+  body { margin: 0; min-height: 100vh; color: #F3F8F7; background: #0E2A30 radial-gradient(900px 500px at 50% -10%, #1E5560, transparent) no-repeat; }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px 32px; }
+  header { display: flex; align-items: center; gap: 14px; padding: 22px 0; border-bottom: 1px solid #2A5660; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; background: #FFB42E; color: #0E2A30; display: grid; place-items: center; font-size: 20px; }
+  .brand { flex: 1; font-size: 24px; font-weight: 700; }
+  .badge { border: 1px solid #2A5660; border-radius: 20px; padding: 8px 14px; font-size: 14px; color: #A5C4C4; }
+  .hero { text-align: center; padding: 40px 0 28px; }
+  h1 { margin: 0 0 8px; font-size: 40px; } h2 { margin: 0 0 6px; font-size: 22px; }
+  p { margin: 6px 0 14px; } .muted, .hero p { color: #A5C4C4; }
+  .card { background: #17404A; border: 1px solid #2A5660; border-radius: 26px; padding: 28px; min-width: 0; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+  #login { max-width: 440px; margin: 0 auto; text-align: center; }
+  #send { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+  input#pin { width: 100%; margin-bottom: 16px; padding: 14px; font-size: 30px; letter-spacing: 12px; text-align: center; color: #F3F8F7; background: #0E2A30; border: 1px solid #2A5660; border-radius: 18px; }
+  input#pin:focus { outline: 2px solid #FFB42E; }
+  button, .pick, a.get { display: inline-block; min-height: 46px; padding: 12px 28px; border: 0; border-radius: 24px; background: #FFB42E; color: #0E2A30; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  button:hover, .pick:hover, a.get:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .6; }
+  #drop { margin-top: 12px; border: 2px dashed #FFB42E; border-radius: 20px; padding: 44px 16px; text-align: center; background: rgba(255,180,46,.06); }
+  ul { list-style: none; padding: 0; margin: 14px 0 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 8px; border-radius: 16px; background: #0E2A30; }
   li span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #shared:empty::after { content: "No files yet"; display: block; text-align: center; padding: 44px 0; color: #A5C4C4; }
   #message { text-align: center; color: #FFB42E; }
-  footer { margin-top: 32px; text-align: center; color: #A5C4C4; font-size: 13px; }
-  footer b { color: #FFB42E; }
+  footer { margin-top: 36px; text-align: center; color: #A5C4C4; font-size: 14px; } footer b { color: #FFB42E; }
 </style>
 </head>
 <body>
 <main>
-  <header><h1>MyPlayer</h1><p>Transfer files between this computer and your phone</p></header>
+  <header><span class="logo">&#9654;</span><span class="brand">MyPlayer</span><span class="badge">Encrypted connection</span></header>
+  <div class="hero"><h1>Transfer files</h1><p>Fast, private transfer between this computer and your phone. Nothing goes to the internet.</p></div>
   <section id="login" class="card">
     <h2>Enter the PIN</h2>
     <p class="muted">The 6 digit PIN is shown on your phone</p>

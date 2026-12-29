@@ -8,7 +8,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import VideoListScreen from '../screens/VideoListScreen';
 import PlayerScreen from '../screens/PlayerScreen';
 import NowPlayingScreen from '../screens/NowPlayingScreen';
-import TransferScreen from '../screens/TransferScreen';
 import AboutScreen from '../screens/AboutScreen';
 import PlaylistScreen from '../screens/PlaylistScreen';
 import PrivateScreen from '../screens/PrivateScreen';
@@ -24,6 +23,12 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 const theme = {
   ...DarkTheme,
+  fonts: {
+    regular: { fontFamily: 'Outfit_400Regular', fontWeight: '400' as const },
+    medium: { fontFamily: 'Outfit_500Medium', fontWeight: '400' as const },
+    bold: { fontFamily: 'Outfit_700Bold', fontWeight: '400' as const },
+    heavy: { fontFamily: 'Outfit_700Bold', fontWeight: '400' as const },
+  },
   colors: {
     ...DarkTheme.colors,
     background: colors.background,
@@ -53,7 +58,6 @@ export default function RootNavigator() {
           options={{ headerShown: false, statusBarHidden: true, navigationBarHidden: true }}
         />
         <Stack.Screen name="NowPlaying" component={NowPlayingScreen} options={{ title: 'Now playing' }} />
-        <Stack.Screen name="Transfer" component={TransferScreen} options={{ title: 'Transfer' }} />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About' }} />
         <Stack.Screen name="Private" component={PrivateScreen} options={{ title: 'Private folder' }} />
         <Stack.Screen name="Laptop" component={LaptopScreen} options={{ title: 'Connect laptop' }} />

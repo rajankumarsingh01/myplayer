@@ -12,7 +12,6 @@ export type RootStackParamList = {
   VideoList: { folderId: string; title: string };
   Player: { videoId: string; external?: { uri: string; name: string }; queue?: string[] };
   Playlist: { kind: 'video' | 'audio'; playlistId: string; title: string };
-  Transfer: undefined;
   About: undefined;
   Laptop: undefined;
   Private: undefined;

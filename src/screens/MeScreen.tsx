@@ -1,5 +1,6 @@
 import { useState, type ComponentProps } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -18,8 +19,10 @@ function Row({ icon, title, text, onPress }: RowProps) {
   return (
     <Pressable style={styles.row} onPress={onPress}>
       <Ionicons name={icon} size={24} color={colors.primary} />
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.text}>{text}</Text>
+      <View style={styles.info}>
+        <Text style={styles.label}>{title}</Text>
+        <Text style={styles.text}>{text}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -45,33 +48,33 @@ export default function MeScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Row
+        icon="lock-closed-outline"
+        title="Private folder"
+        text="Opens with your PIN"
+        onPress={() => navigation.navigate('Private')}
+      />
+      <Row
+        icon="time-outline"
+        title="Watch history"
+        text={`${count} ${count === 1 ? 'video' : 'videos'}. Tap to clear`}
+        onPress={confirmClear}
+      />
+      <Row
+        icon="information-circle-outline"
+        title="About MyPlayer"
+        text="Version 1.2.0, privacy, feedback"
+        onPress={() => navigation.navigate('About')}
+      />
       <View style={styles.owner}>
         <View style={styles.avatar}>
           <Text style={styles.initials}>RK</Text>
         </View>
         <View style={styles.title}>
           <Text style={styles.name}>Rajan Kumar Singh</Text>
-          <Text style={styles.text}>Made MyPlayer</Text>
+          <Text style={styles.text}>Designed and developed MyPlayer</Text>
         </View>
       </View>
-      <Row
-        icon="lock-closed-outline"
-        title="Private folder"
-        text="PIN lock"
-        onPress={() => navigation.navigate('Private')}
-      />
-      <Row
-        icon="time-outline"
-        title="Clear history"
-        text={`${count} ${count === 1 ? 'video' : 'videos'}`}
-        onPress={confirmClear}
-      />
-      <Row
-        icon="information-circle-outline"
-        title="About"
-        text="Privacy, feedback"
-        onPress={() => navigation.navigate('About')}
-      />
     </ScrollView>
   );
 }
@@ -104,9 +107,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     padding: 18,
-    borderRadius: 16,
+    borderRadius: 22,
     backgroundColor: colors.card,
   },
+  info: { flex: 1, gap: 2 },
+  label: { color: colors.text, fontSize: 17, fontWeight: '600' },
   title: { flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' },
   text: { color: colors.muted, fontSize: 12 },
 });

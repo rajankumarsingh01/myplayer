@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import SoundPanel from '../components/SoundPanel';
 import { useEventListener } from 'expo';
 import Slider from '@react-native-community/slider';
