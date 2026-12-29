@@ -119,7 +119,7 @@ export default function PlayerView({
   const player = useVideoPlayer(
     { uri: safeUri(video.uri), metadata: { title: video.filename } },
     (p) => {
-      p.timeUpdateEventInterval = 0.2;
+      p.timeUpdateEventInterval = 0.5;
       p.preservesPitch = true;
       if (resumeFrom > 0) p.currentTime = resumeFrom;
       p.play();

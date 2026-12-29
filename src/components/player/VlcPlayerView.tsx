@@ -205,7 +205,8 @@ export default function VlcPlayerView({
           if (value <= 0) return;
           startedRef.current = true;
           positionRef.current = value / 1000;
-          setPosition(value / 1000);
+          // redraw at most twice a second, so the picture does not stutter
+          setPosition((p) => (Math.abs(value / 1000 - p) >= 0.5 ? value / 1000 : p));
           setError(null);
           if (Math.abs(value / 1000 - savedRef.current) >= 5) save();
         }}
