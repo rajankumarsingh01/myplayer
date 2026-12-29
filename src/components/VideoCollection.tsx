@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import {
   FlatList,
   Modal,
@@ -38,6 +38,20 @@ function sortVideos(videos: VideoItem[], sort: string) {
   });
 }
 
+const monthLabels = new Map<number, string>();
+
+function monthLabel(date: number) {
+  if (!date) return 'Tareekh nahi';
+  const day = new Date(date);
+  const key = day.getFullYear() * 12 + day.getMonth();
+  let label = monthLabels.get(key);
+  if (!label) {
+    label = day.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    monthLabels.set(key, label);
+  }
+  return label;
+}
+
 function buildItems(videos: VideoItem[], columns: number, byMonth: boolean): Item[] {
   const items: Item[] = [];
   let month = '';
@@ -51,12 +65,7 @@ function buildItems(videos: VideoItem[], columns: number, byMonth: boolean): Ite
 
   for (const video of videos) {
     if (byMonth) {
-      const title = video.date
-        ? new Date(video.date).toLocaleDateString('en-IN', {
-            month: 'long',
-            year: 'numeric',
-          })
-        : 'Tareekh nahi';
+      const title = monthLabel(video.date);
       if (title !== month) {
         flush();
         month = title;
@@ -103,9 +112,11 @@ export default function VideoCollection(props: Props) {
     });
 
   const columns = grid ? (width > height ? 4 : 2) : 1;
-  const videos = props.keepOrder ? props.videos : sortVideos(props.videos, sort);
-  const byMonth = !props.keepOrder && (sort === 'new' || sort === 'old');
-  const items = buildItems(videos, columns, byMonth);
+  const items = useMemo(() => {
+    const videos = props.keepOrder ? props.videos : sortVideos(props.videos, sort);
+    const byMonth = !props.keepOrder && (sort === 'new' || sort === 'old');
+    return buildItems(videos, columns, byMonth);
+  }, [props.videos, props.keepOrder, sort, columns]);
 
   const toggleGrid = () => {
     setGrid(!grid);
@@ -137,6 +148,9 @@ export default function VideoCollection(props: Props) {
       <FlatList
         data={items}
         extraData={focused}
+        initialNumToRender={6}
+        maxToRenderPerBatch={4}
+        windowSize={5}
         keyExtractor={(item) => item.key}
         keyboardShouldPersistTaps="handled"
         refreshing={props.refreshing}

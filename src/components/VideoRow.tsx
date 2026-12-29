@@ -5,6 +5,74 @@ import { colors } from '../theme/colors';
 import type { VideoItem } from '../types/media';
 import { formatDate, formatDuration } from '../utils/format';
 import { getPosition } from '../utils/playbackStore';
+import { memo, useEffect, useRef, useState } from 'react';
+
+// ek saath sirf 2 thumbnail banao, warna phone atakta hai
+const MAX_LOADING = 2;
+let loading = 0;
+const waiting: (() => void)[] = [];
+
+function requestSlot(start: () => void) {
+  let started = false;
+  let done = false;
+  const run = () => {
+    started = true;
+    loading += 1;
+    start();
+  };
+
+  if (loading < MAX_LOADING) run();
+  else waiting.push(run);
+
+  return () => {
+    if (done) return;
+    done = true;
+    if (started) {
+      loading -= 1;
+      waiting.shift()?.();
+    } else {
+      const index = waiting.indexOf(run);
+      if (index >= 0) waiting.splice(index, 1);
+    }
+  };
+}
+
+const ThumbImage = memo(function ThumbImage({ uri, id }: { uri: string; id: string }) {
+  const [allowed, setAllowed] = useState(false);
+  const release = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    let guard: ReturnType<typeof setTimeout> | undefined;
+    // tez scroll me nikal jaane wale thumbnail shuru hi mat karo
+    const delay = setTimeout(() => {
+      release.current = requestSlot(() => {
+        setAllowed(true);
+        guard = setTimeout(() => release.current?.(), 8000);
+      });
+    }, 150);
+
+    return () => {
+      clearTimeout(delay);
+      if (guard) clearTimeout(guard);
+      release.current?.();
+    };
+  }, [uri]);
+
+  if (!allowed) return null;
+
+  return (
+    <Image
+      source={{ uri }}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      cachePolicy="memory-disk"
+      priority="low"
+      recyclingKey={id}
+      onLoad={() => release.current?.()}
+      onError={() => release.current?.()}
+    />
+  );
+});
 
 export function Thumbnail({ video }: { video: VideoItem }) {
   const watched = video.duration > 0 ? getPosition(video.id) / video.duration : 0;
@@ -12,12 +80,7 @@ export function Thumbnail({ video }: { video: VideoItem }) {
   return (
     <View style={styles.thumbBox}>
       <Ionicons name="film-outline" size={24} color={colors.muted} />
-      <Image
-        source={{ uri: video.uri }}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        recyclingKey={video.id}
-      />
+      <ThumbImage uri={video.uri} id={video.id} />
       <Text style={styles.duration}>{formatDuration(video.duration)}</Text>
       {watched > 0 && (
         <View style={styles.track}>
