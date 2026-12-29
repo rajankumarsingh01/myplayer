@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: colors.primary,
   },
-  buttonText: { color: colors.text, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontWeight: '700' },
   warning: { color: '#F5C26B', fontSize: 12, padding: 16 },
   meta: { color: colors.muted, textAlign: 'center', marginTop: 32 },
   row: {

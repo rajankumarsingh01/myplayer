@@ -6,6 +6,8 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import Watermark from '../components/Watermark';
+import { colors } from '../theme/colors';
 import MiniPlayer from '../components/MiniPlayer';
 import AudioListScreen from '../screens/AudioListScreen';
 import MeScreen from '../screens/MeScreen';
@@ -26,6 +28,7 @@ function TabBar(props: BottomTabBarProps) {
         bottomInset={false}
         onOpen={() => props.navigation.navigate('NowPlaying' as never)}
       />
+      <Watermark />
       <BottomTabBar {...props} />
     </View>
   );
@@ -38,7 +41,12 @@ function Empty() {
 
 export default function Tabs() {
   return (
-    <Tab.Navigator tabBar={(props) => <TabBar {...props} />}>
+    <Tab.Navigator
+      screenOptions={{
+        tabBarStyle: { backgroundColor: colors.card, borderTopWidth: 0 },
+        tabBarInactiveTintColor: colors.muted,
+      }}
+      tabBar={(props) => <TabBar {...props} />}>
       <Tab.Screen
         name="Videos"
         component={VideosScreen}

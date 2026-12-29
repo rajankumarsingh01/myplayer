@@ -19,10 +19,10 @@ import { colors } from '../theme/colors';
 import type { VideoItem } from '../types/media';
 
 const SORTS = [
-  { key: 'new', label: 'Naye pehle' },
-  { key: 'old', label: 'Purane pehle' },
-  { key: 'name', label: 'Naam (A-Z)' },
-  { key: 'long', label: 'Lambi pehle' },
+  { key: 'new', label: 'Newest first' },
+  { key: 'old', label: 'Oldest first' },
+  { key: 'name', label: 'Name (A-Z)' },
+  { key: 'long', label: 'Longest first' },
 ];
 
 type Item =
@@ -41,7 +41,7 @@ function sortVideos(videos: VideoItem[], sort: string) {
 const monthLabels = new Map<number, string>();
 
 function monthLabel(date: number) {
-  if (!date) return 'Tareekh nahi';
+  if (!date) return 'No date';
   const day = new Date(date);
   const key = day.getFullYear() * 12 + day.getMonth();
   let label = monthLabels.get(key);
@@ -223,7 +223,7 @@ export default function VideoCollection(props: Props) {
       >
         <View style={styles.backdrop}>
           <OptionPanel
-            title="Sort"
+            title="Sort by"
             options={SORTS.map((s) => ({ ...s, selected: s.key === sort }))}
             onSelect={(key) => {
               setSort(key);

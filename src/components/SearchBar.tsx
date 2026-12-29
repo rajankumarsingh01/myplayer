@@ -15,7 +15,7 @@ export default function SearchBar({ value, onChange }: Props) {
         style={styles.input}
         value={value}
         onChangeText={onChange}
-        placeholder="Video dhoondho"
+        placeholder="Search videos"
         placeholderTextColor={colors.muted}
         autoCorrect={false}
       />
@@ -34,8 +34,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     margin: 16,
+    minHeight: 48,
     paddingHorizontal: 14,
-    borderRadius: 12,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,

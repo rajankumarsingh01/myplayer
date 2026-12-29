@@ -82,7 +82,7 @@ export function VideoLibraryProvider({ children }: { children: ReactNode }) {
         setVideos(await fetchAllVideos());
       } while (again.current);
     } catch {
-      setError('Videos load nahi ho payi. Dobara try karo.');
+      setError('Couldn’t load videos. Please try again.');
     } finally {
       busy.current = false;
       setLoading(false);
@@ -162,7 +162,7 @@ export function VideoLibraryProvider({ children }: { children: ReactNode }) {
 export function useVideoLibrary() {
   const value = useContext(VideoLibraryContext);
   if (!value) {
-    throw new Error('useVideoLibrary ko VideoLibraryProvider ke andar use karo');
+    throw new Error('useVideoLibrary must be used inside VideoLibraryProvider');
   }
   return value;
 }

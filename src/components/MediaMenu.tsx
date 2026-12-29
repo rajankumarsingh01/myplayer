@@ -91,7 +91,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
         onDeleted();
       }
     } catch {
-      Alert.alert('Delete nahi hui');
+      Alert.alert('Couldn’t delete the file');
     }
     onClose();
   };
@@ -102,8 +102,8 @@ function Sheet(props: Props & { target: MediaTarget }) {
       remove();
       return;
     }
-    Alert.alert('Delete karein?', target.name, [
-      { text: 'Nahi', style: 'cancel' },
+    Alert.alert('Delete this file?', target.name, [
+      { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: remove },
     ]);
   };
@@ -116,7 +116,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
       const error = await job();
       Alert.alert(error ?? success);
     } catch {
-      Alert.alert('Nahi ban paaya');
+      Alert.alert('Couldn’t create the file');
     }
     onClose();
   };
@@ -127,7 +127,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
       target.kind === 'video' ? target.name : `${target.name}.${target.uri.split('.').pop()}`;
     const copied = await Tools.hide(target.id, target.kind, fileName).catch(() => null);
     if (!copied) {
-      Alert.alert('Private folder me copy nahi hui');
+      Alert.alert('Couldn’t copy to the private folder');
       onClose();
       return;
     }
@@ -150,11 +150,11 @@ function Sheet(props: Props & { target: MediaTarget }) {
 
   const confirmPrivate = () =>
     Alert.alert(
-      'Private folder me daalein?',
-      'App uninstall ya data clear karne par private files hamesha ke liye delete ho jayengi.',
+      'Move to private folder?',
+      'Private files are permanently deleted if you uninstall the app or clear its data.',
       [
-        { text: 'Nahi', style: 'cancel' },
-        { text: 'Daalo', onPress: moveToPrivate },
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Move', onPress: moveToPrivate },
       ],
     );
 
@@ -180,23 +180,23 @@ function Sheet(props: Props & { target: MediaTarget }) {
           {target.name}
         </Text>
 
-        {busy && <Text style={styles.info}>Kaam chal raha hai, ruko...</Text>}
+        {busy && <Text style={styles.info}>Working, please wait...</Text>}
 
         {!busy && view === 'menu' && (
           <>
             <Row
               icon={favorite ? 'heart' : 'heart-outline'}
-              label={favorite ? 'Favorites se hatao' : 'Favorites me daalo'}
+              label={favorite ? 'Remove from favorites' : 'Add to favorites'}
               onPress={() => {
                 toggleFavorite(target.id);
                 done();
               }}
             />
-            <Row icon="add-circle-outline" label="Playlist me daalo" onPress={() => setView('playlists')} />
+            <Row icon="add-circle-outline" label="Add to playlist" onPress={() => setView('playlists')} />
             {playlistId && playlistId !== 'favorites' && (
               <Row
                 icon="remove-circle-outline"
-                label="Is playlist se hatao"
+                label="Remove from this playlist"
                 onPress={() => {
                   removeFromPlaylist(playlistId, target.id);
                   done();
@@ -207,27 +207,27 @@ function Sheet(props: Props & { target: MediaTarget }) {
               icon="share-social-outline"
               label="Share"
               onPress={() => {
-                Open.share(target.id, target.kind).catch(() => Alert.alert('Share nahi hua'));
+                Open.share(target.id, target.kind).catch(() => Alert.alert('Couldn’t share the file'));
                 onClose();
               }}
             />
             <Row icon="information-circle-outline" label="File info" onPress={() => setView('info')} />
             {target.kind === 'video' && (
               <>
-                <Row icon="cut-outline" label="Video cut karo" onPress={() => setView('cut')} />
+                <Row icon="cut-outline" label="Trim video" onPress={() => setView('cut')} />
                 <Row
                   icon="musical-note-outline"
-                  label="Audio nikalo"
+                  label="Extract audio"
                   onPress={() =>
                     run(
                       () => Tools.extractAudio(target.id, baseName),
-                      'Audio Music/MyPlayer me save ho gaya',
+                      'Audio saved to Music/MyPlayer',
                     )
                   }
                 />
               </>
             )}
-            <Row icon="eye-off-outline" label="Private folder me daalo" onPress={confirmPrivate} />
+            <Row icon="eye-off-outline" label="Move to private folder" onPress={confirmPrivate} />
             <Row icon="trash-outline" label="Delete" onPress={confirmRemove} />
           </>
         )}
@@ -252,7 +252,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
                 style={styles.input}
                 value={name}
                 onChangeText={setName}
-                placeholder="Nayi playlist ka naam"
+                placeholder="New playlist name"
                 placeholderTextColor={colors.muted}
                 onSubmitEditing={create}
               />
@@ -265,7 +265,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
 
         {!busy && view === 'cut' && (
           <>
-            <Text style={styles.info}>Shuru: {formatDuration(start)}</Text>
+            <Text style={styles.info}>Start: {formatDuration(start)}</Text>
             <Slider
               minimumValue={0}
               maximumValue={target.duration}
@@ -274,7 +274,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
               minimumTrackTintColor={colors.primary}
               thumbTintColor={colors.primary}
             />
-            <Text style={styles.info}>Khatam: {formatDuration(end)}</Text>
+            <Text style={styles.info}>End: {formatDuration(end)}</Text>
             <Slider
               minimumValue={0}
               maximumValue={target.duration}
@@ -285,10 +285,10 @@ function Sheet(props: Props & { target: MediaTarget }) {
             />
             <Row
               icon="save-outline"
-              label="Nayi video save karo"
+              label="Save new video"
               onPress={() => {
                 if (end - start < 1) {
-                  Alert.alert('Khatam ka time shuru se aage rakho');
+                  Alert.alert('End time must be after start time');
                   return;
                 }
                 run(
@@ -299,7 +299,7 @@ function Sheet(props: Props & { target: MediaTarget }) {
                       start * 1000,
                       end * 1000,
                     ),
-                  'Video Movies/MyPlayer me save ho gayi',
+                  'Video saved to Movies/MyPlayer',
                 );
               }}
             />
@@ -310,9 +310,9 @@ function Sheet(props: Props & { target: MediaTarget }) {
           <>
             <Text style={styles.info}>Folder: {getFolder(target.uri).name}</Text>
             <Text style={styles.info}>Duration: {formatDuration(target.duration)}</Text>
-            <Text style={styles.info}>Tareekh: {formatDate(target.date)}</Text>
+            <Text style={styles.info}>Date: {formatDate(target.date)}</Text>
             <Text style={styles.info}>
-              Size: {size === null ? 'pata nahi' : `${(size / 1048576).toFixed(1)} MB`}
+              Size: {size === null ? 'Unknown' : `${(size / 1048576).toFixed(1)} MB`}
             </Text>
           </>
         )}

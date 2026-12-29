@@ -1,8 +1,10 @@
 export const colors = {
-  background: '#0B0D12',
-  card: '#161A23',
-  border: '#252B38',
-  text: '#F5F7FA',
-  muted: '#8B94A7',
-  primary: '#6C8CFF',
+  background: '#0E2A30',
+  card: '#17404A',
+  border: '#2A5660',
+  text: '#F3F8F7',
+  muted: '#A5C4C4',
+  primary: '#FFB42E',
+  // text and icons on top of primary
+  onPrimary: '#0E2A30',
 };

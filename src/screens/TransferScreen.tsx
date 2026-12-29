@@ -222,7 +222,7 @@ export default function TransferScreen() {
         disabled={sending}
         onPress={() => navigation.navigate('Laptop')}
       >
-        <Text style={styles.text}>Laptop se jodo</Text>
+        <Text style={[styles.text, styles.onPrimary]}>Laptop se jodo</Text>
       </Pressable>
 
       <View style={styles.tabs}>
@@ -237,7 +237,7 @@ export default function TransferScreen() {
               setMode(item);
             }}
           >
-            <Text style={styles.text}>
+            <Text style={[styles.text, mode === item && styles.onPrimary]}>
               {item === 'send' ? 'Bhejo' : 'Receive karo'}
             </Text>
           </Pressable>
@@ -252,7 +252,7 @@ export default function TransferScreen() {
               Sender se yeh QR scan karwao. IP: {session.ip}
             </Text>
             <Pressable style={styles.button} onPress={stopReceiving}>
-              <Text style={styles.text}>Band karo</Text>
+              <Text style={[styles.text, styles.onPrimary]}>Band karo</Text>
             </Pressable>
           </View>
         ) : starting ? (
@@ -268,7 +268,7 @@ export default function TransferScreen() {
               style={styles.button}
               onPress={() => startReceiving(false)}
             >
-              <Text style={styles.text}>Same Wi-Fi par</Text>
+              <Text style={[styles.text, styles.onPrimary]}>Same Wi-Fi par</Text>
             </Pressable>
             <Pressable
               style={styles.outline}
@@ -296,7 +296,7 @@ export default function TransferScreen() {
           )}
           <Text style={styles.text}>{mb(request.size)} MB</Text>
           <Pressable style={styles.button} onPress={() => respond(true)}>
-            <Text style={styles.text}>Accept</Text>
+            <Text style={[styles.text, styles.onPrimary]}>Accept</Text>
           </Pressable>
           <Pressable style={styles.outline} onPress={() => respond(false)}>
             <Text style={styles.text}>Reject</Text>
@@ -323,7 +323,7 @@ export default function TransferScreen() {
             style={styles.button}
             onPress={sending ? () => Transfer.cancelSend() : scanAndSend}
           >
-            <Text style={styles.text}>
+            <Text style={[styles.text, styles.onPrimary]}>
               {sending ? 'Roko' : 'QR scan karke bhejo'}
             </Text>
           </Pressable>
@@ -370,6 +370,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   qr: { alignSelf: 'center', width: 260, height: 260, borderRadius: 8 },
+  onPrimary: { color: colors.onPrimary },
   button: {
     alignItems: 'center',
     paddingVertical: 14,

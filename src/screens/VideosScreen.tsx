@@ -59,7 +59,7 @@ export default function VideosScreen() {
     .filter((v): v is VideoItem => !!v);
   const continueList = history.filter((v) => getPosition(v.id) > 0).slice(0, 10);
   const search = query.trim().toLowerCase();
-  const emptyText = loading ? 'Load ho raha hai...' : 'Koi video nahi mili';
+  const emptyText = loading ? 'Loading videos...' : 'No videos found';
 
   const continueStrip =
     continueList.length > 0 ? (
@@ -94,7 +94,7 @@ export default function VideosScreen() {
               style={[styles.chip, tab === item.key && styles.chipOn]}
               onPress={() => setTab(item.key)}
             >
-              <Text style={styles.chipText}>{item.label}</Text>
+              <Text style={[styles.chipText, tab === item.key && styles.chipTextOn]}>{item.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -103,7 +103,7 @@ export default function VideosScreen() {
       {permission.accessPrivileges === 'limited' && (
         <Pressable style={styles.banner} onPress={chooseMore}>
           <Text style={styles.bannerText}>
-            Sirf kuch videos ka access hai. Aur chunne ke liye dabao.
+            Only some videos are allowed. Tap to choose more.
           </Text>
         </Pressable>
       )}
@@ -136,7 +136,7 @@ export default function VideosScreen() {
         <VideoCollection
           videos={history}
           onPress={play}
-          emptyText="Abhi kuch dekha nahi"
+          emptyText="Nothing watched yet"
           keepOrder
         />
       ) : (
@@ -163,15 +163,17 @@ export default function VideosScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, justifyContent: 'center', backgroundColor: colors.background },
-  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 4 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 4 },
   chip: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 22,
     backgroundColor: colors.card,
   },
   chipOn: { backgroundColor: colors.primary },
   chipText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  chipTextOn: { color: colors.onPrimary },
   banner: {
     marginHorizontal: 16,
     marginVertical: 8,
@@ -190,6 +192,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   strip: { gap: 10, paddingHorizontal: 16 },
-  card: { width: 150 },
-  cardName: { color: colors.text, fontSize: 12, marginTop: 4 },
+  card: { width: 240 },
+  cardName: { color: colors.text, fontSize: 14, fontWeight: '600', marginTop: 6 },
 });

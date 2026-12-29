@@ -11,16 +11,16 @@ export default function PermissionView({ canAskAgain, onRequest }: Props) {
   return (
     <View style={styles.box}>
       <Ionicons name="lock-closed-outline" size={48} color={colors.primary} />
-      <Text style={styles.title}>Videos ki permission chahiye</Text>
+      <Text style={styles.title}>Allow access to your videos</Text>
       <Text style={styles.text}>
-        Videos sirf aapke phone par padhi jaati hain. Kahin upload nahi hoti.
+        Your videos are read only on this phone. Nothing is uploaded.
       </Text>
       <Pressable
         style={styles.button}
         onPress={canAskAgain ? onRequest : () => Linking.openSettings()}
       >
         <Text style={styles.buttonText}>
-          {canAskAgain ? 'Permission do' : 'Settings kholo'}
+          {canAskAgain ? 'Allow access' : 'Open settings'}
         </Text>
       </Pressable>
     </View>
@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: colors.primary,
   },
-  buttonText: { color: colors.background, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontWeight: '700' },
 });

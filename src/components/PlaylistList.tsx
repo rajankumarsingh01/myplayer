@@ -48,7 +48,7 @@ export default function PlaylistList({ kind, onOpen }: Props) {
           style={styles.input}
           value={name}
           onChangeText={setName}
-          placeholder="Nayi playlist ka naam"
+          placeholder="New playlist name"
           placeholderTextColor={colors.muted}
           onSubmitEditing={create}
         />

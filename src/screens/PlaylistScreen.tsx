@@ -23,7 +23,7 @@ function Actions(props: { onPlay: () => void; onDelete?: () => void }) {
   return (
     <View style={styles.actions}>
       <Pressable style={[styles.button, styles.primary]} onPress={props.onPlay}>
-        <Text style={styles.text}>Sab chalao</Text>
+        <Text style={[styles.text, styles.onPrimary]}>Sab chalao</Text>
       </Pressable>
       {props.onDelete && (
         <Pressable style={styles.button} onPress={props.onDelete}>
@@ -132,5 +132,6 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   text: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  onPrimary: { color: colors.onPrimary },
   empty: { color: colors.muted, textAlign: 'center', padding: 24 },
 });

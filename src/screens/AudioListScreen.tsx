@@ -53,7 +53,7 @@ export default function AudioListScreen() {
       <View style={styles.center}>
         <Text style={styles.empty}>Gaane dikhane ke liye audio permission chahiye</Text>
         <Pressable style={[styles.chip, styles.chipOn]} onPress={requestAccess}>
-          <Text style={styles.chipText}>Permission do</Text>
+          <Text style={[styles.chipText, styles.onPrimary]}>Permission do</Text>
         </Pressable>
       </View>
     );
@@ -74,13 +74,13 @@ export default function AudioListScreen() {
           style={[styles.chip, tab === 'all' && styles.chipOn]}
           onPress={() => setTab('all')}
         >
-          <Text style={styles.chipText}>Sab gaane</Text>
+          <Text style={[styles.chipText, tab === 'all' && styles.onPrimary]}>Sab gaane</Text>
         </Pressable>
         <Pressable
           style={[styles.chip, tab === 'playlists' && styles.chipOn]}
           onPress={() => setTab('playlists')}
         >
-          <Text style={styles.chipText}>Playlists</Text>
+          <Text style={[styles.chipText, tab === 'playlists' && styles.onPrimary]}>Playlists</Text>
         </Pressable>
         <Pressable
           style={styles.chip}
@@ -153,5 +153,6 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: colors.primary },
   chipText: { color: colors.text, fontSize: 13 },
+  onPrimary: { color: colors.onPrimary },
   empty: { color: colors.muted, textAlign: 'center', padding: 16 },
 });

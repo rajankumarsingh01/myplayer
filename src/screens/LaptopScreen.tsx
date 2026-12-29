@@ -85,7 +85,7 @@ export default function LaptopScreen() {
           <Text style={styles.muted}>PIN</Text>
           <Text style={styles.pin}>{session.pin}</Text>
           <Pressable style={[styles.button, styles.primary]} onPress={pickFiles}>
-            <Text style={styles.text}>Laptop ko files bhejo</Text>
+            <Text style={[styles.text, styles.onPrimary]}>Laptop ko files bhejo</Text>
           </Pressable>
           {sharedCount > 0 && (
             <Text style={styles.muted}>
@@ -98,7 +98,7 @@ export default function LaptopScreen() {
         </View>
       ) : (
         <Pressable style={[styles.button, styles.primary]} onPress={start}>
-          <Text style={styles.text}>Shuru karo</Text>
+          <Text style={[styles.text, styles.onPrimary]}>Shuru karo</Text>
         </Pressable>
       )}
 
@@ -107,7 +107,7 @@ export default function LaptopScreen() {
           <Text style={styles.text}>{asking} judna chahta hai</Text>
           <View style={styles.row}>
             <Pressable style={[styles.button, styles.primary]} onPress={() => answer(true)}>
-              <Text style={styles.text}>Allow</Text>
+              <Text style={[styles.text, styles.onPrimary]}>Allow</Text>
             </Pressable>
             <Pressable style={styles.button} onPress={() => answer(false)}>
               <Text style={styles.text}>Reject</Text>
@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   text: { color: colors.text, fontSize: 14 },
+  onPrimary: { color: colors.onPrimary },
   muted: { color: colors.muted, fontSize: 12, textAlign: 'center' },
   warning: { color: '#FF7B7B', fontSize: 13, textAlign: 'center' },
 });

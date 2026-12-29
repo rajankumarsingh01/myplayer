@@ -23,7 +23,7 @@ export default function VideoListScreen({ route, navigation }: Props) {
           (v) => v.folderId === folderId && v.filename.toLowerCase().includes(search),
         )}
         onPress={(video) => navigation.navigate('Player', { videoId: video.id })}
-        emptyText="Koi video nahi mili"
+        emptyText="No videos found"
         refreshing={loading}
         onRefresh={reload}
       />

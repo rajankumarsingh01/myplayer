@@ -90,7 +90,7 @@ export default function NowPlayingScreen() {
           <Ionicons
             name={audio.playing ? 'pause' : 'play'}
             size={34}
-            color={colors.text}
+            color={colors.onPrimary}
           />
         </Pressable>
         <Pressable onPress={audio.next} hitSlop={12}>
